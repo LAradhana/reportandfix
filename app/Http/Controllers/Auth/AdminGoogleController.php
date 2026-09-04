@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Laravel\Socialite\Facades\Socialite;
-use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 
 class AdminGoogleController extends Controller
 {
@@ -15,9 +16,27 @@ class AdminGoogleController extends Controller
         return Socialite::driver('google')->redirect();
     }
 
-    public function callback()
+    public function callback(Request $request)
     {
-        $googleUser = Socialite::driver('google')->user();
+        if (!$request->has('code') || !$request->has('state')) {
+            return redirect()
+                ->route('auth.admin.login')
+                ->with(
+                    'error',
+                    'Silakan mulai login dengan Google terlebih dahulu.'
+                );
+        }
+
+        try {
+            $googleUser = Socialite::driver('google')->user();
+        } catch (InvalidStateException $e) {
+            return redirect()
+                ->route('auth.admin.login')
+                ->with(
+                    'error',
+                    'Sesi login Google sudah tidak valid. Silakan coba lagi.'
+                );
+        }
 
         $user = User::where('email', $googleUser->getEmail())
             ->where('role', 'admin')
@@ -26,15 +45,21 @@ class AdminGoogleController extends Controller
         if (!$user) {
             return redirect()
                 ->route('auth.admin.login')
-                ->with('eror', 'Anda Bukanlah Atmin');
+                ->with(
+                    'error',
+                    'Akun Google tersebut tidak terdaftar sebagai akun admin.'
+                );
         }
+
         $user->google_id = $googleUser->getId();
         $user->save();
 
         Auth::login($user);
 
-        return redirect()->route('admin.dashboard');
+        return redirect()
+            ->route('admin.dashboard');
     }
+
 
      public function logoutAdmin(Request $request)
     {
