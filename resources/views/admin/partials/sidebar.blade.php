@@ -40,6 +40,15 @@
         </a>
 
 
+        <a
+            href="{{ route('admin.akun.index') }}"
+            class="nav-item {{ request()->is('admin/akun*') ? 'active' : '' }}"
+        >
+            <span>👤</span>
+            Data Akun
+        </a>
+
+
 
     </nav>
 
