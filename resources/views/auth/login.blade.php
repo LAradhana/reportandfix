@@ -46,18 +46,6 @@
 
                 </div>
 
-                    <div class="stat">
-                        <strong>31 Prov</strong>
-                        <span>Cakupan Wilayah</span>
-                    </div>
-
-                    <div class="stat">
-                        <strong>72%</strong>
-                        <span>Laporan Ditindaklanjuti</span>
-                    </div> -->
-
-                </div>
-
             </div>
 
         </div>
@@ -73,7 +61,7 @@
                 <div class="auth-header">
 
                     <h2>Masuk ke Akun</h2>
-
+                    <p>Belum punya akun? <a href="{{ route('register') }}">Daftar</a></p>
 
                 </div>
 
