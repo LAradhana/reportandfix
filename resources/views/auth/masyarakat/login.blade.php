@@ -83,11 +83,6 @@
 
                     <h2>Masuk ke Akun</h2>
 
-                    <p>
-                        Belum punya akun?
-                        <a href="{{ route('masyarakat.register') }}">Daftar di sini</a>
-                    </p>
-                    <br>
                     @if (session('loginError'))
                         <p><u>{{session('loginError')}}</u></p>
                     @endif
@@ -173,31 +168,6 @@
                 </form>
 
 
-                <!-- DIVIDER -->
-
-                <div class="divider">
-
-                    <span></span>
-
-                    <p>atau masuk dengan</p>
-
-                    <span></span>
-
-                </div>
-
-
-                <!-- GOOGLE -->
-
-                <a href="{{ route('masyarakat.google.redirect') }}" type="button" class="btn-google">
-
-                    <span class="google-icon">G</span>
-
-                    <span>
-                        Lanjutkan dengan Google
-                    </span>
-
-                </a>
-                <!-- end form -->
 
 
                 <!-- TERMS -->

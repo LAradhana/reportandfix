@@ -32,19 +32,11 @@
                     Login Masyarakat
                 </a>
 
-                <a href="{{ route('auth.admin.login') }}">
-                    Login Admin
-                </a>
-
                 <a href="{{ route('auth.devisi.login') }}">
                     Login OPD
                 </a>
 
             </div>
-
-            <a href="{{ route('home') }}" class="back-link">
-                ← Kembali ke halaman utama
-            </a>
 
         </div>
 

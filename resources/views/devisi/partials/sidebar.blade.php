@@ -6,7 +6,7 @@
     <!-- Logo -->
     <div class="sidebar-logo">
 
-        <a href="{{ route('devisi.dashboard') }}" class="sidebar-logo-link">
+        <a href="{{ route('devisi.laporan') }}" class="sidebar-logo-link">
 
             <div class="sidebar-logo-icon">
                 ⚡
@@ -38,20 +38,6 @@
     <!-- Navigation -->
     <nav class="sidebar-navigation">
 
-        <a href="{{ route('devisi.dashboard') }}"
-            class="sidebar-nav-item {{ request()->is('devisi/dashboard') ? 'active' : '' }}">
-
-            <span class="sidebar-nav-icon">
-                ⌂
-            </span>
-
-            <span>
-                Dashboard
-            </span>
-
-        </a>
-
-
         <a href="{{ route('devisi.laporan') }}"
             class="sidebar-nav-item {{ request()->is('devisi/laporan*') ? 'active' : '' }}">
 
@@ -70,18 +56,6 @@
 
     <!-- Bottom Navigation -->
     <div class="sidebar-bottom">
-
-        <a href="{{route('home')}}" class="sidebar-bottom-item portal">
-
-            <span>
-                ↗
-            </span>
-
-            <span>
-                Portal Masyarakat
-            </span>
-
-        </a>
 
         <form method="POST" action="{{ route('logout.devisi') }}">
             <button class="sidebar-bottom-item logout" style="border: none" type="submit">
