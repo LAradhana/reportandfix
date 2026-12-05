@@ -24,6 +24,8 @@ return new class extends Migration
 
             $table->string('nama_ruangan');
 
+            $table->unsignedTinyInteger('lantai');
+
             $table->timestamps();
         });
     }
