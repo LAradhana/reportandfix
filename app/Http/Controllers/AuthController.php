@@ -7,68 +7,32 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    public function loginDevisi(Request $request)
+    // Satu login untuk semua peran (auth bawaan Laravel)
+    public function login(Request $request)
     {
-        $request->validate([
-            'nip' => 'required',
+        $credentials = $request->validate([
+            'email' => 'required|email',
             'password' => 'required',
         ]);
 
-        if (Auth::attempt([
-            'nip' => $request->nip,
-            'password' => $request->password,
-            'role' => 'opd',
-        ])) {
+        if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->route('devisi.laporan');
+
+            // route 'home' mengarahkan ke halaman sesuai peran
+            return redirect()->route('home');
         }
-        else
-            {
-                return back()->with('errorLogin', 'NIP atau password salah');
-            }
+
+        return back()
+            ->withErrors(['email' => 'Email atau password salah.'])
+            ->onlyInput('email');
     }
 
-    public function logoutDevisi(Request $request)
+    public function logout(Request $request)
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect()->route('auth.devisi.login');
-    }
 
-    public function loginMasyarakat(Request $request)
-    {
-        $request->validate([
-            'email' => 'required',
-            'password' => 'required',
-        ]);
-
-        if (Auth::attempt([
-            'email' => $request->email,
-            'password' => $request->password,
-        ])) {
-            $request->session()->regenerate();
-            return redirect()->route('masyarakat.dashboard');
-        }
-        else{
-            return back()->with('loginError', 'email atau password salah');
-        }
-    }
-
-    public function logoutMasyarakat(Request $request)
-    {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-        return redirect()->route('auth.masyarakat.login');
-    }
-
-    public function logoutAdmin(Request $request)
-    {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
         return redirect()->route('login');
     }
-
 }

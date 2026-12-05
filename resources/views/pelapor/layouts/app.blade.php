@@ -12,9 +12,9 @@
     </title>
 
     @vite([
-        'resources/css/masyarakat/app.css',
-        'resources/css/masyarakat/navbar.css',
-        'resources/css/masyarakat/footer.css',
+        'resources/css/pelapor/app.css',
+        'resources/css/pelapor/navbar.css',
+        'resources/css/pelapor/footer.css',
     ])
 
     @stack('styles')
@@ -23,13 +23,13 @@
 
 <body>
 
-    @include('masyarakat.partials.navbar')
+    @include('pelapor.partials.navbar')
 
     <main>
         @yield('content')
     </main>
 
-    @include('masyarakat.partials.footer')
+    @include('pelapor.partials.footer')
 
     @stack('scripts')
 

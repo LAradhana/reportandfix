@@ -10,10 +10,10 @@
     </title>
 
     @vite([
-        'resources/css/devisi/app.css',
-        'resources/css/devisi/sidebar.css',
-        'resources/css/devisi/topbar.css',
-        'resources/css/devisi/footer.css'
+        'resources/css/teknisi/app.css',
+        'resources/css/teknisi/sidebar.css',
+        'resources/css/teknisi/topbar.css',
+        'resources/css/teknisi/footer.css'
     ])
 
     @stack('styles')
@@ -23,17 +23,17 @@
 
     <div class="devisi-layout">
 
-        @include('devisi.partials.sidebar')
+        @include('teknisi.partials.sidebar')
 
         <div class="devisi-main">
 
-            @include('devisi.partials.topbar')
+            @include('teknisi.partials.topbar')
 
             <main class="devisi-content">
                 @yield('content')
             </main>
 
-            @include('devisi.partials.footer')
+            @include('teknisi.partials.footer')
 
         </div>
 

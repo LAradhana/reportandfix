@@ -49,7 +49,7 @@
 
         <form
             method="POST"
-            action="{{ route('logout.admin') }}"
+            action="{{ route('logout') }}"
         >
             @csrf
 

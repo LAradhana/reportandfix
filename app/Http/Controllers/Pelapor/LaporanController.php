@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Masyarakat;
+namespace App\Http\Controllers\Pelapor;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -18,14 +18,14 @@ class LaporanController extends Controller
         $laporan = $user->laporan()
             ->latest()
             ->get();
-        return view('masyarakat.laporan-saya', compact('laporan'));
+        return view('pelapor.laporan-saya', compact('laporan'));
     }
 
     public function create()
     {
         $kategori = Kategori::all();
 
-        return view('masyarakat.form-laporan', compact('kategori'));
+        return view('pelapor.form-laporan', compact('kategori'));
     }
 
     public function store(Request $request)
@@ -55,7 +55,7 @@ class LaporanController extends Controller
             'keterangan_proggress' => 'Laporan sedang menunggu pemeriksaan.',
         ]);
 
-        return redirect()->route('masyarakat.laporan-saya');
+        return redirect()->route('pelapor.laporan-saya');
     }
 
     public function detailLaporan(int $id_laporan)
@@ -65,6 +65,6 @@ class LaporanController extends Controller
             'history.statusLaporan',
         ])->findOrFail($id_laporan);
 
-        return view('masyarakat.detail-laporan', compact('laporan'));
+        return view('pelapor.detail-laporan', compact('laporan'));
     }
 }

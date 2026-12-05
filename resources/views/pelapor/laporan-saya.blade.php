@@ -1,9 +1,9 @@
-@extends('masyarakat.layouts.app')
+@extends('pelapor.layouts.app')
 
 @section('title', 'Laporan Saya')
 
 @push('styles')
-    @vite('resources/css/masyarakat/laporan-saya.css')
+    @vite('resources/css/pelapor/laporan-saya.css')
 @endpush
 
 @section('content')
@@ -102,7 +102,7 @@
                             </span>
                         </td>
 
-                        <a href="{{ route('masyarakat.detail-laporan', $item->id_laporan) }}" class="btn-detail">
+                        <a href="{{ route('pelapor.detail-laporan', $item->id_laporan) }}" class="btn-detail">
                             Lihat Detail
                         </a>
 

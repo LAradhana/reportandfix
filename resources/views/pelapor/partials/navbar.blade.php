@@ -5,7 +5,7 @@ $user = auth()->user();
 
     <div class="navbar-left">
 
-        <a href="{{ route('masyarakat.dashboard') }}" class="logo-link">
+        <a href="{{ route('pelapor.laporan-saya') }}" class="logo-link">
 
             <div class="logo-icon">
                 ⚡
@@ -23,14 +23,8 @@ $user = auth()->user();
     <nav class="navbar-menu">
 
         <a
-            href="{{ route('masyarakat.dashboard') }}"
-            class="{{ request()->is('masyarakat/dashboard') ? 'active' : '' }}">
-            Beranda
-        </a>
-
-        <a
-            href="{{ route('masyarakat.laporan-saya') }}"
-            class="{{ request()->is('masyarakat/laporan*') ? 'active' : '' }}">
+            href="{{ route('pelapor.laporan-saya') }}"
+            class="{{ request()->is('pelapor/laporan*') ? 'active' : '' }}">
             Laporan Saya
         </a>
 
@@ -81,7 +75,7 @@ $user = auth()->user();
             </div>
 
 
-            <form action="{{ route('logout.masyarakat') }}" method="POST">
+            <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit" class="dropdown-item logout">
                     <span class="dropdown-icon">

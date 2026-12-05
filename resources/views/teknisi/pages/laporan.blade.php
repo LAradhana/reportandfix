@@ -1,11 +1,11 @@
-@extends('devisi.layouts.app')
+@extends('teknisi.layouts.app')
 
 @section('title', 'Laporan')
 @section('breadcrumb', 'PUPR')
 @section('page_title', 'Daftar Laporan')
 
 @push('styles')
-    @vite('resources/css/devisi/laporan.css')
+    @vite('resources/css/teknisi/laporan.css')
 @endpush
 
 @section('content')
@@ -23,7 +23,7 @@
     </div>
 
     <section class="filter-card">
-        <form action="{{ url('/opd/laporan') }}" method="GET" class="filter-form">
+        <form action="{{ url('/teknisi/laporan') }}" method="GET" class="filter-form">
             <label class="search-box">
                 <span>⌕</span>
                 <input type="search" name="search" value="{{ request('search') }}" placeholder="Cari laporan atau lokasi..."
@@ -105,7 +105,7 @@
                             </td>
 
                             <td>
-                                <a href="{{ route('devisi.detail-laporan', $item->id_laporan) }}" class="btn-detail">
+                                <a href="{{ route('teknisi.detail-laporan', $item->id_laporan) }}" class="btn-detail">
                                     <span>◉</span>
                                     Lihat &amp; Tangani
                                 </a>

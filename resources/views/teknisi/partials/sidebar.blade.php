@@ -6,7 +6,7 @@
     <!-- Logo -->
     <div class="sidebar-logo">
 
-        <a href="{{ route('devisi.laporan') }}" class="sidebar-logo-link">
+        <a href="{{ route('teknisi.laporan') }}" class="sidebar-logo-link">
 
             <div class="sidebar-logo-icon">
                 ⚡
@@ -38,8 +38,8 @@
     <!-- Navigation -->
     <nav class="sidebar-navigation">
 
-        <a href="{{ route('devisi.laporan') }}"
-            class="sidebar-nav-item {{ request()->is('devisi/laporan*') ? 'active' : '' }}">
+        <a href="{{ route('teknisi.laporan') }}"
+            class="sidebar-nav-item {{ request()->is('teknisi/laporan*') ? 'active' : '' }}">
 
             <span class="sidebar-nav-icon">
                 ▣
@@ -57,7 +57,8 @@
     <!-- Bottom Navigation -->
     <div class="sidebar-bottom">
 
-        <form method="POST" action="{{ route('logout.devisi') }}">
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
             <button class="sidebar-bottom-item logout" style="border: none" type="submit">
 
                     <span>
