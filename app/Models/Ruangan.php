@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'id_gedung',
     'kode_ruangan',
     'nama_ruangan',
+    'lantai',
 ])]
 
 class Ruangan extends Model
