@@ -7,6 +7,7 @@ use App\Http\Controllers\Pelapor\LaporanController as PelaporLaporanController;
 use App\Http\Controllers\Teknisi\LaporanController as TeknisiLaporanController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
+use App\Http\Controllers\Admin\AkunController as AdminAkunController;
 
 // Halaman awal: belum login → login; sudah login → halaman sesuai peran
 Route::get('/', function () {
@@ -77,4 +78,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/laporan/{id_laporan}', [AdminLaporanController::class, 'show'])
         ->name('admin.laporan.show');
+
+    Route::get('/admin/akun', [AdminAkunController::class, 'index'])
+        ->name('admin.akun.index');
+
+    Route::patch('/admin/akun/{id_user}', [AdminAkunController::class, 'updateRole'])
+        ->name('admin.akun.update-role');
 });
