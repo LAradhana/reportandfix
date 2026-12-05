@@ -40,45 +40,12 @@
         </a>
 
 
-        <a
-            href="{{ route('admin.kategori.index') }}"
-            class="nav-item {{ request()->is('admin/kategori*') ? 'active' : '' }}"
-        >
-            <span>◇</span>
-            Kategori
-        </a>
-
-
-        <a
-            href="{{ route('admin.devisi.index') }}"
-            class="nav-item {{ request()->is('admin/devisi*') ? 'active' : '' }}"
-        >
-            <span>▥</span>
-            OPD  
-        </a>
-
-
-        <a
-            href="{{ route('admin.akun.index') }}"
-            class="nav-item {{ request()->is('admin/akun*') ? 'active' : '' }}"
-        >
-            <span>♙</span>
-            Akun
-        </a>
 
     </nav>
 
 
     {{-- Bottom Menu --}}
     <div class="sidebar-bottom">
-
-        <a
-            href="{{ route('home') }}"
-            class="portal-link"
-        >
-            ↗ &nbsp; Portal Masyarakat
-        </a>
-
 
         <form
             method="POST"

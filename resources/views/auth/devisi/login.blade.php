@@ -173,32 +173,6 @@
 
 
                 <!-- =========================
-                     DIVIDER
-                ========================== -->
-
-                <div class="divider">
-                    <span>atau masuk dengan</span>
-                </div>
-
-
-                <!-- =========================
-                     GOOGLE LOGIN
-                ========================== -->
-
-                <a href="{{ route('opd.google.redirect') }}" type="button" class="google-button">
-
-                    <span class="google-icon">
-                        G
-                    </span>
-
-                    <span>
-                        Lanjutkan dengan Google
-                    </span>
-
-                </a>
-
-
-                <!-- =========================
                      ACCOUNT INFO
                 ========================== -->
 

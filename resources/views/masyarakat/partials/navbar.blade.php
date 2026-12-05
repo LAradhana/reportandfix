@@ -81,22 +81,6 @@ $user = auth()->user();
             </div>
 
 
-            <a href="{{ route('profil') }}" class="dropdown-item">
-
-                <span class="dropdown-icon">
-                    ♙
-                </span>
-
-                <span>
-                    Profil Saya
-                </span>
-
-            </a>
-
-
-            <div class="dropdown-divider"></div>
-
-
             <form action="{{ route('logout.masyarakat') }}" method="POST">
                 @csrf
                 <button type="submit" class="dropdown-item logout">
