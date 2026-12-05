@@ -1,9 +1,9 @@
-@extends('devisi.layouts.app')
+@extends('teknisi.layouts.app')
 
 @section('title', 'Detail Laporan')
 
 @push('styles')
-    @vite('resources/css/devisi/detail-laporan.css')
+    @vite('resources/css/teknisi/detail-laporan.css')
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 @endpush
 
@@ -30,7 +30,7 @@
         <div class="detail-top">
 
             <div class="detail-breadcrumb">
-                <a href="{{ route('devisi.laporan') }}">
+                <a href="{{ route('teknisi.laporan') }}">
                     ← Kembali ke Daftar Laporan
                 </a>
             </div>
@@ -246,7 +246,7 @@
 
                 <div class="detail-bottom">
 
-                    <a href="{{ route('devisi.laporan') }}" class="back-button">
+                    <a href="{{ route('teknisi.laporan') }}" class="back-button">
                         ←
                         Kembali ke Daftar Laporan
                     </a>
@@ -331,7 +331,7 @@
                     </div>
 
                     <div class="card-body">
-                        <form action="{{ route('devisi.laporan.update') }}" method="post" enctype="multipart/form-data">
+                        <form action="{{ route('teknisi.laporan.update') }}" method="post" enctype="multipart/form-data">
                             @csrf
                             @method('put')
                             <div class="form-group">

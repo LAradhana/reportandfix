@@ -1,9 +1,9 @@
-@extends('masyarakat.layouts.app')
+@extends('pelapor.layouts.app')
 
 @section('title', 'Buat Laporan Baru')
 
 @push('styles')
-    @vite('resources/css/masyarakat/form-laporan.css')
+    @vite('resources/css/pelapor/form-laporan.css')
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 @endpush
@@ -22,7 +22,7 @@
     @endif
     <div class="form-container">
 
-        <a href="{{ url('/masyarakat/dashboard') }}" class="back-link">
+        <a href="{{ route('pelapor.laporan-saya') }}" class="back-link">
             ← Kembali ke Dashboard
         </a>
 
@@ -64,7 +64,7 @@
             </div>
 
 
-            <form method="POST" action="{{ route('masyarakat.form-laporan') }}" enctype="multipart/form-data">
+            <form method="POST" action="{{ route('pelapor.form-laporan') }}" enctype="multipart/form-data">
                 @csrf
                 <div class="form-group">
 

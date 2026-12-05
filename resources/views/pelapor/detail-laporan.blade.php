@@ -1,9 +1,9 @@
-@extends('masyarakat.layouts.app')
+@extends('pelapor.layouts.app')
 
 @section('title', 'Detail Laporan')
 
 @push('styles')
-    @vite('resources/css/masyarakat/detail-laporan.css')
+    @vite('resources/css/pelapor/detail-laporan.css')
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 @endpush
@@ -17,7 +17,7 @@
     <main class="detail-container">
 
         <!-- Back -->
-        <a href="{{ route('masyarakat.laporan-saya') }}" class="back-link">
+        <a href="{{ route('pelapor.laporan-saya') }}" class="back-link">
             ← Kembali ke Laporan Saya
         </a>
 

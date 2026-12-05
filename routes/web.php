@@ -1,82 +1,67 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Masyarakat\DashboardController as MasyarakatDashboardController;
-use App\Http\Controllers\Masyarakat\LaporanController as MasyarakatLaporanController;
-use App\Http\Controllers\Devisi\LaporanController as DevisiLaporanController;
+use App\Http\Controllers\Pelapor\LaporanController as PelaporLaporanController;
+use App\Http\Controllers\Teknisi\LaporanController as TeknisiLaporanController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 
+// Halaman awal: belum login → login; sudah login → halaman sesuai peran
 Route::get('/', function () {
-    return redirect()->route('login');
+    if (! Auth::check()) {
+        return redirect()->route('login');
+    }
+
+    return match (Auth::user()->role) {
+        'pelapor' => redirect()->route('pelapor.laporan-saya'),
+        'teknisi' => redirect()->route('teknisi.laporan'),
+        'admin' => redirect()->route('admin.dashboard'),
+        default => abort(403),
+    };
 })->name('home');
 
 
-Route::get('/login', function () {
-    return view('auth.login');
-})->name('login');
+//[LOGIN & LOGOUT]
+Route::middleware('guest')->group(function () {
+    Route::get('/login', function () {
+        return view('auth.login');
+    })->name('login');
 
-
-//[MASYARAKAT-LOGIN]
-Route::get('/auth/login-masyarakat', function () {
-    return view('auth.masyarakat.login');
-})->name('auth.masyarakat.login');
-
-Route::Post('/auth/register-masyarakat', [AuthController::class, 'loginMasyarakat'])
-    ->name('login.masyarakat');
-
-//[MASYARAKAT CONTENT]
-Route::middleware(['auth', 'role:masyarakat'])->group(function () {
-    Route::get('/masyarakat/dashboard', [MasyarakatDashboardController::class, 'index'])
-        ->name('masyarakat.dashboard');
-
-    Route::get('/masyarakat/form-laporan', [MasyarakatLaporanController::class, 'create'])
-        ->name('masyarakat.form-laporan');
-
-    Route::Post('/masyarakat/form-laporan', [MasyarakatLaporanController::class, 'store'])
-        ->name('masyarakat.form-laporan.store');
-
-    Route::get('/masyarakat/detail-laporan/{id_laporan}', [MasyarakatLaporanController::class, 'detailLaporan'])->name('masyarakat.detail-laporan');
-
-    Route::get('/masyarakat/laporan-saya', [MasyarakatLaporanController::class, 'index'])->name('masyarakat.laporan-saya');
+    Route::post('/login', [AuthController::class, 'login']);
 });
 
-//[MASYARAKAT LOGOUT]
-Route::Post('/logout-masyarakat', [AuthController::class, 'logoutMasyarakat'])->name('logout.masyarakat');
-
-Route::get('/logout-masyarakat', function () {
-    return redirect()->route('auth.masyarakat.login');
-})->name('logout.masyarakat');
-//[MASYARAKAT END]
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
 
 
-//[DEVISI-LOGIN]
-Route::get('/auth/login-opd', function () {
-    return view('auth.devisi.login');
-})->name('auth.devisi.login');
-Route::post('/login-opd', [AuthController::class, 'loginDevisi'])->name('login.devisi');
+//[PELAPOR]
+Route::middleware(['auth', 'role:pelapor'])->group(function () {
+    Route::get('/pelapor/form-laporan', [PelaporLaporanController::class, 'create'])
+        ->name('pelapor.form-laporan');
 
+    Route::Post('/pelapor/form-laporan', [PelaporLaporanController::class, 'store'])
+        ->name('pelapor.form-laporan.store');
 
-//[DEVISI CONTENT]
-Route::middleware(['auth', 'role:opd'])->group(function () {
-    Route::get('/opd/laporan', [DevisiLaporanController::class, 'index'])->name('devisi.laporan');
+    Route::get('/pelapor/detail-laporan/{id_laporan}', [PelaporLaporanController::class, 'detailLaporan'])->name('pelapor.detail-laporan');
 
-    Route::put('/opd/laporan/update', [DevisiLaporanController::class, 'update'])->name('devisi.laporan.update');
-
-    Route::get('/opd/detail-laporan/{id_laporan}', [DevisiLaporanController::class, 'detail'])->name('devisi.detail-laporan');
+    Route::get('/pelapor/laporan-saya', [PelaporLaporanController::class, 'index'])->name('pelapor.laporan-saya');
 });
 
-//[DEVISI LOGOUT]
-Route::Post('/logout-devisi', [AuthController::class, 'logoutDevisi'])->name('logout.devisi');
-//[DEVISI END]
-Route::get('/logout-devisi', function () {
-    return redirect()->route('auth.devisi.login');
-})->name('logout.devisi');
-//[DEVISI END]
+
+//[TEKNISI]
+Route::middleware(['auth', 'role:teknisi'])->group(function () {
+    Route::get('/teknisi/laporan', [TeknisiLaporanController::class, 'index'])->name('teknisi.laporan');
+
+    Route::put('/teknisi/laporan/update', [TeknisiLaporanController::class, 'update'])->name('teknisi.laporan.update');
+
+    Route::get('/teknisi/detail-laporan/{id_laporan}', [TeknisiLaporanController::class, 'detail'])->name('teknisi.detail-laporan');
+});
 
 
-//[ADMIN CONTENT]
+//[ADMIN]
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
         ->name('admin.dashboard');
@@ -87,10 +72,3 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/laporan/{id_laporan}', [AdminLaporanController::class, 'show'])
         ->name('admin.laporan.show');
 });
-
-Route::Post('/logout-admin', [AuthController::class, 'logoutAdmin'])->name('logout.admin');
-Route::get('/logout-admin', function () {
-    return redirect()->route('login');
-})->name('logout.admin');
-
-//[ADMIN END]

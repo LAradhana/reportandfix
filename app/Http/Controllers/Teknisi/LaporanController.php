@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Devisi;
+namespace App\Http\Controllers\Teknisi;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -27,7 +27,7 @@ class LaporanController extends Controller
         $status = StatusLaporan::all();
 
 
-        return view('devisi.pages.laporan', compact('laporan', 'user', 'status'));
+        return view('teknisi.pages.laporan', compact('laporan', 'user', 'status'));
     }
 
     public function detail(Request $request, int $id_laporan)
@@ -43,7 +43,7 @@ class LaporanController extends Controller
             ->findOrFail($id_laporan);
         $status = StatusLaporan::all();
 
-        return view('devisi.pages.detail-laporan', compact('laporan', 'status'));
+        return view('teknisi.pages.detail-laporan', compact('laporan', 'status'));
     }
 
     public function update(Request $request)
@@ -82,7 +82,7 @@ class LaporanController extends Controller
         $laporan->save();
 
         return redirect()->route(
-            'devisi.detail-laporan',
+            'teknisi.detail-laporan',
             $laporan->id_laporan
         );
     }
