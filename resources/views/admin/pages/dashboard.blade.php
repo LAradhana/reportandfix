@@ -52,28 +52,6 @@
             </article>
 
 
-            {{-- Total Devisi --}}
-            <article class="summary-card">
-
-                <div class="summary-icon">
-                    ▥
-                </div>
-
-                <div>
-
-                    <strong>
-                        {{ $totalDevisi }}
-                    </strong>
-
-                    <span>
-                        Total OPD
-                    </span>
-
-                </div>
-
-            </article>
-
-
             {{-- Total Kategori --}}
             <article class="summary-card">
 

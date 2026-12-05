@@ -13,7 +13,6 @@
         'resources/css/devisi/app.css',
         'resources/css/devisi/sidebar.css',
         'resources/css/devisi/topbar.css',
-        'resources/css/devisi/dashboard.css',
         'resources/css/devisi/footer.css'
     ])
 

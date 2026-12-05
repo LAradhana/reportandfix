@@ -12,6 +12,10 @@ return new class extends Migration
 
             $table->id('id_laporan');
 
+            $table->string('nomor_tiket')
+                ->unique();
+
+            // pelapor
             $table->foreignId('id_user')
                 ->constrained(
                     table: 'users',
@@ -19,13 +23,30 @@ return new class extends Migration
                 )
                 ->restrictOnDelete();
 
-            $table->string('nama_laporan');
+            $table->foreignId('id_ruangan')
+                ->constrained(
+                    table: 'ruangan',
+                    column: 'id_ruangan'
+                )
+                ->restrictOnDelete();
 
-            $table->string('deskripsi');
+            $table->foreignId('id_kategori')
+                ->constrained(
+                    table: 'kategori',
+                    column: 'id_kategori'
+                )
+                ->restrictOnDelete();
 
-            $table->string('lokasi');
+            // diisi admin saat menugaskan
+            $table->foreignId('id_teknisi')
+                ->nullable()
+                ->constrained(
+                    table: 'users',
+                    column: 'id_user'
+                )
+                ->nullOnDelete();
 
-            $table->string('foto_lokasi');
+            $table->text('deskripsi');
 
             $table->foreignId('id_status')
                 ->nullable()
@@ -35,14 +56,11 @@ return new class extends Migration
                 )
                 ->nullOnDelete();
 
-            $table->string('keterangan_proggress');
+            $table->string('prioritas')
+                ->nullable(); // rendah, sedang, tinggi
 
-            $table->foreignId('id_kategori')
-                ->constrained(
-                    table: 'kategori',
-                    column: 'id_kategori'
-                )
-                ->restrictOnDelete();
+            $table->text('alasan_penolakan')
+                ->nullable();
 
             $table->timestamps();
         });
