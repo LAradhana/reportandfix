@@ -18,9 +18,7 @@ class LaporanController extends Controller
         /** @var User $user */
         $search = $request->search;
         $stst = $request->status;
-        $laporan = Laporan::whereHas('kategori.devisi', function ($query) use ($user) {
-            $query->where('devisi.id_devisi', $user->id_devisi);
-        })->when($search, function ($query) use ($search) {
+        $laporan = Laporan::where('id_teknisi', $user->id_user)->when($search, function ($query) use ($search) {
             $query->where('nama_laporan', 'LIKE', "%$search%");
         })->when($stst, function ($query) use ($stst) {
             $query->where('id_status', 'LIKE', "%$stst%");
@@ -37,12 +35,10 @@ class LaporanController extends Controller
         $user = Auth::User();
         /** @var User $user */
         $laporan = Laporan::with([
-            'history.userPengubah.devisi',
+            'history.userPengubah',
             'history.statusLaporan',
         ])
-            ->whereHas('kategori.devisi', function ($query) use ($user) {
-                $query->where('devisi.id_devisi', $user->id_devisi);
-            })
+            ->where('id_teknisi', $user->id_user)
             ->latest()
             ->findOrFail($id_laporan);
         $status = StatusLaporan::all();
@@ -57,9 +53,7 @@ class LaporanController extends Controller
 
         $id_laporan = $request->id_laporan;
 
-        $laporan = Laporan::whereHas('kategori.devisi', function ($query) use ($user) {
-            $query->where('devisi.id_devisi', $user->id_devisi);
-        })->findOrFail($id_laporan);
+        $laporan = Laporan::where('id_teknisi', $user->id_user)->findOrFail($id_laporan);
 
         $validated = $request->validate([
             'keterangan_proggress' => 'required',

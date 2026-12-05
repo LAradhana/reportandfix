@@ -25,11 +25,11 @@
     <div class="sidebar-admin-card">
 
         <span class="sidebar-admin-label">
-            ADMIN OPD
+            TEKNISI
         </span>
 
         <strong>
-            {{ $user->devisi->nama_devisi }}
+            {{ $user->nama_user }}
         </strong>
 
     </div>

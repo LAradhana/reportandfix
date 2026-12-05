@@ -24,7 +24,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call(
             [
-                DevisiSeeder::class,
                 StatusLaporanSeeder::class,
                 KategoriSeeder::class,
                 AdminSeeder::class,

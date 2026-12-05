@@ -33,9 +33,7 @@ return new class extends Migration
                 )
                 ->nullOnDelete();
 
-            $table->string('keterangan_proggress');
-
-            $table->string('history_foto')
+            $table->text('catatan')
                 ->nullable();
 
             $table->timestamps();

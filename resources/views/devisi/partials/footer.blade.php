@@ -8,7 +8,7 @@
     </span>
 
     <span>
-        Admin Organisasi Perangkat Daerah · {{$user->devisi->nama_devisi}}
+        Teknisi · {{ $user->nama_user }}
     </span>
 
 </footer>

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Laporan;
-use App\Models\Devisi;
 use App\Models\Kategori;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,7 +16,6 @@ class DashboardController extends Controller
         $user = Auth::user();
 
         $totalAkun = User::count();
-        $totalDevisi = Devisi::count();
         $totalKategori = Kategori::count();
 
         $laporan = Laporan::latest()
@@ -28,7 +26,6 @@ class DashboardController extends Controller
             'admin.pages.dashboard',
             compact(
                 'totalAkun',
-                'totalDevisi',
                 'totalKategori',
                 'laporan',
                 'user'

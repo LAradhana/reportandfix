@@ -12,7 +12,7 @@
     <div class="page-intro">
         <div>
             <h2>Daftar Laporan</h2>
-            <p>Laporan infrastruktur yang ditujukan kepada Organisasi Perangkat Daerah {{$user->devisi->nama_devisi}}.</p>
+            <p>Laporan yang ditugaskan kepada Anda.</p>
         </div>
 
         <div class="total-badge">

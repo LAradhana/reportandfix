@@ -61,7 +61,7 @@ class LaporanController extends Controller
     public function detailLaporan(int $id_laporan)
     {
         $laporan = Laporan::with([
-            'history.userPengubah.devisi',
+            'history.userPengubah',
             'history.statusLaporan',
         ])->findOrFail($id_laporan);
 

@@ -14,8 +14,7 @@ class HistoryLaporan extends Model
         'id_laporan',
         'id_user_pengubah',
         'id_status',
-        'keterangan_proggress',
-        'history_foto',
+        'catatan',
     ];
 
     public function laporan(): BelongsTo

@@ -10,7 +10,7 @@
         </h1>
 
         <p>
-            Kelola dan pantau laporan infrastruktur untuk Organsasi Perangkat Daerah {{ $user->devisi->nama_devisi }}.
+            Kelola dan pantau tugas perbaikan Anda.
         </p>
 
     </div>
@@ -24,7 +24,7 @@
             </span>
 
             <span>
-                {{ $user->devisi->nama_devisi }}
+                {{ $user->nama_user }}
             </span>
         </div>
 
