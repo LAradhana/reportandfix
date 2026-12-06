@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 use App\Http\Controllers\Admin\AkunController as AdminAkunController;
 use App\Http\Controllers\Admin\RuanganController as AdminRuanganController;
+use App\Http\Controllers\Admin\BarangController as AdminBarangController;
 
 // Halaman awal: belum login → login; sudah login → halaman sesuai peran
 Route::get('/', function () {
@@ -94,4 +95,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::delete('/admin/ruangan/{id_ruangan}', [AdminRuanganController::class, 'destroy'])
         ->name('admin.ruangan.destroy');
+
+    Route::get('/admin/barang', [AdminBarangController::class, 'index'])
+        ->name('admin.barang.index');
+
+    Route::post('/admin/barang', [AdminBarangController::class, 'store'])
+        ->name('admin.barang.store');
+
+    Route::delete('/admin/barang/{id_barang}', [AdminBarangController::class, 'destroy'])
+        ->name('admin.barang.destroy');
 });
