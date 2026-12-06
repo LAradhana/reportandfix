@@ -1,632 +1,149 @@
-@extends('admin.layouts.app')
+@extends('layouts.app')
 
-@section('title', 'Detail & Penanganan Laporan')
+@section('title', 'Laporan ' . $laporan->nomor_tiket)
+@section('deskripsi', 'Detail laporan, foto, dan riwayat status.')
 
-@push('styles')
-    @vite('resources/css/admin/detail-laporan.css')
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-@endpush
+@section('aksi')
+    <a href="{{ route('admin.laporan.index') }}" class="tombol tombol-garis">
+        <x-ikon nama="arrow-left" class="size-4" />
+        Kembali
+    </a>
+@endsection
 
 @section('content')
 
-    @php
-        $statusClass = match ($laporan['status']) {
-            'Menunggu' => 'status-menunggu',
-            'Sedang Diproses' => 'status-diproses',
-            'Selesai' => 'status-selesai',
-            default => '',
-        };
-    @endphp
+    <div class="grid items-start gap-6 lg:grid-cols-3">
 
-    <main>
+        {{-- Kiri: data laporan, deskripsi, foto --}}
+        <div class="space-y-6 lg:col-span-2">
 
-        <div class="admin-report-detail">
-
-            {{-- Header --}}
-            <div class="page-header">
-
-                <div class="page-header-left">
-
-                    <div class="breadcrumb">
-                        <a href="{{ route('admin.dashboard') }}">
-                            Dashboard
-                        </a>
-
-                        <span class="breadcrumb-separator">/</span>
-
-                        <a href="{{ route('admin.laporan.index') }}">
-                            Laporan
-                        </a>
-
-                        <span class="breadcrumb-separator">/</span>
-
-                        <span>Detail Laporan</span>
-                    </div>
-
-                    <h1 class="page-title">
-                        Detail Laporan
-                    </h1>
-
-                    <p class="page-description">
-                        Informasi lengkap laporan yang masuk dari masyarakat.
-                    </p>
-
+            <div class="kartu">
+                <div class="kartu-kepala">
+                    <h2 class="kartu-judul">Informasi laporan</h2>
+                    <x-status :id="$laporan->id_status" :nama="$laporan->statusLaporan->nama_status" />
                 </div>
 
-                {{-- Label Read Only --}}
-                <div class="admin-readonly-badge">
-                    <span class="readonly-icon">◉</span>
-                    HANYA BACA
-                </div>
-
-            </div>
-
-
-            {{-- Back --}}
-            <a href="{{ route('admin.laporan.index') }}" class="btn-back">
-                ←
-                Kembali ke Daftar Laporan
-            </a>
-
-
-            {{-- Content --}}
-            <div class="report-detail-grid">
-
-                {{-- LEFT --}}
-                <main>
-
-                    {{-- Informasi laporan --}}
-                    <section class="report-card">
-
-                        <div class="report-card-header">
-                            <div class="card-icon">
-                                📄
-                            </div>
-
-                            <h2>
-                                Informasi Laporan
-                            </h2>
-
-                            
-                        </div>
-
-                        <div class="report-card-body">
-
-                            <div class="report-info-list">
-
-                                <div class="report-info-row">
-                                    <div class="report-info-label">
-                                        Nama Laporan
-                                    </div>
-
-                                    <div class="report-info-value">
-                                        {{ $laporan->nama_laporan }}
-                                    </div>
-                                </div>
-
-                                <div class="report-info-row">
-                                    <div class="report-info-label">
-                                        Kategori
-                                    </div>
-
-                                    <div class="report-info-value">
-                                        <span class="report-category">
-                                            {{ $laporan->kategori->nama_kategori }}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div class="report-info-row">
-                                    <div class="report-info-label">
-                                        Lokasi
-                                    </div>
-
-                                    <div class="report-info-value">
-                                        {{ $laporan->lokasi }}
-                                    </div>
-                                </div>
-
-                                <div class="report-info-row">
-                                    <div class="report-info-label">
-                                        Tanggal Laporan
-                                    </div>
-
-                                    <div class="report-info-value">
-                                        {{ $laporan->created_at->translatedFormat('l, d F Y') }}
-                                    </div>
-                                </div>
-
-                                <div class="report-info-row">
-                                    <div class="report-info-label">
-                                        Terakhir Diperbarui
-                                    </div>
-
-                                    <div class="report-info-value">
-                                        {{ $laporan->updated_at->translatedFormat('l, d F Y') }}
-                                    </div>
-                                </div>
-
-                                <div class="report-info-row">
-                                    <div class="report-info-label">
-                                        Status
-                                    </div>
-
-                                    <div class="report-info-value">
-                                        <span class="report-status process">
-                                            {{ $laporan->statusLaporan->nama_status }}
-                                        </span>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-
-                    @if ($laporan->latitude && $laporan->longitude)
-                        <section class="report-card">
-
-                            <div class="report-card-header">
-
-                                <div class="card-icon">
-                                    📍
-                                </div>
-
-                                <h2>
-                                    Titik Lokasi
-                                </h2>
-
-                            </div>
-
-                            <div style="padding: 20px;">
-
-                                <div id="map" style="height: 350px; border-radius: 10px; overflow: hidden;"></div>
-
-                            </div>
-
-                        </section>
-                    @endif
-
-                    {{-- Deskripsi --}}
-                    <section class="report-card">
-
-                        <div class="report-card-header">
-                            <div class="card-icon">
-                                📝
-                            </div>
-
-                            <h2>
-                                Deskripsi Laporan
-                            </h2>
-                        </div>
-
-                        <div class="report-card-body">
-
-                            <div class="report-description">
-                                <p>
-                                    {{ $laporan->deskripsi }}
-                                </p>
-                            </div>
-
-                        </div>
-
-                    </section>
-
-
-                    {{-- Foto --}}
-                    <section class="report-card">
-
-                        <div class="report-card-header">
-                            <div class="card-icon">
-                                🖼️
-                            </div>
-
-                            <h2>
-                                Foto Lokasi
-                            </h2>
-                        </div>
-
-                        <div class="report-card-body">
-
-                            <div class="report-photo">
-                                <img src="/storage/{{ $laporan->foto_lokasi }}" alt="Foto lokasi laporan">
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                    {{-- Foto Progress --}}
-                    @if ($laporan->foto_progress)
-                        <section class="report-card">
-
-                            <div class="report-card-header">
-
-                                <div class="card-icon">
-                                    📷
-                                </div>
-
-                                <h2>
-                                    Foto Progress
-                                </h2>
-
-                            </div>
-
-                            <div class="report-card-body">
-
-                                <div class="report-photo">
-                                    <img src="{{ asset('storage/' . $laporan->foto_progress) }}"
-                                        alt="Foto progress laporan">
-                                </div>
-
-                            </div>
-
-                        </section>
-                    @endif
-
-                </main>
-
-
-                {{-- RIGHT --}}
-                <aside class="report-sidebar">
-
-                    {{-- Pelapor --}}
-                    <section class="report-card">
-
-                        <div class="report-card-header">
-                            <div class="card-icon">
-                                👤
-                            </div>
-
-                            <h2>
-                                Informasi Pelapor
-                            </h2>
-                        </div>
-
-                        <div class="report-card-body">
-
-                            <div class="reporter-profile">
-
-                                <div class="reporter-avatar">
-                                    {{ strtoupper(substr($laporan->user->nama_user, 0, 1)) }}
-                                </div>
-
-                                <div>
-                                    <p class="reporter-name">
-                                        {{ $laporan->user->nama_user }}
-                                    </p>
-
-                                    <p class="reporter-role">
-                                        Masyarakat
-                                    </p>
-                                </div>
-
-                            </div>
-
-                            <div class="reporter-detail">
-
-                                <div class="reporter-detail-item">
-                                    <span class="reporter-detail-label">
-                                        Email
-                                    </span>
-
-                                    <span class="reporter-detail-value">
-                                        {{ $laporan->user->email }}
-                                    </span>
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-
-                    {{-- Progress --}}
-                    <section class="report-card">
-
-                        <div class="report-card-header">
-                            <div class="card-icon">
-                                ✓
-                            </div>
-
-                            <h2>
-                                Progress Penanganan
-                            </h2>
-
-                            <button type="button" id="historyButton" class="history-button" title="Riwayat Progress"
-                                aria-label="Riwayat Progress">
-                                🕘
-                            </button>
-                        </div>
-
-                        <div class="report-card-body">
-
-                            <div class="progress-content">
-
-                                <div class="progress-item">
-
-                                    <span class="progress-label">
-                                        Status
-                                    </span>
-
-                                    <span class="report-status process">
-                                        {{ $laporan->statusLaporan->nama_status }}
-                                    </span>
-
-                                </div>
-
-                                <div class="progress-item">
-
-                                    <span class="progress-label">
-                                        Keterangan
-                                    </span>
-
-                                    <div class="progress-note">
-                                        {{ $laporan->keterangan_proggress }}
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-
-                    {{-- Read only --}}
-                    <div class="readonly-notice">
-
-                        <div class="readonly-notice-icon">
-                            ℹ
-                        </div>
-
-                        <p class="readonly-notice-text">
-                            Halaman ini hanya menampilkan data laporan.
-                            Admin System tidak dapat mengubah informasi
-                            laporan pada halaman ini.
-                        </p>
-
+                <dl class="kartu-isi grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
+                    <div>
+                        <dt class="text-slate-500">Nomor tiket</dt>
+                        <dd class="mt-0.5 font-semibold text-slate-900">{{ $laporan->nomor_tiket }}</dd>
                     </div>
-
-                </aside>
-
-            </div>
-
-
-
-            <div class="report-detail-actions">
-
-                <a href="{{ route('admin.laporan.index') }}" class="btn-admin-secondary">
-                    ← Kembali ke Daftar Laporan
-                </a>
-
-            </div>
-
-        </div>
-
-
-        <!-- =========================
-                 MODAL HISTORY
-            ========================= -->
-
-        <div id="historyModal" class="history-modal">
-
-            <div class="history-modal-content">
-
-                <div class="history-modal-header">
 
                     <div>
-                        <h2>History Progress Laporan</h2>
-
-                        <p>
-                            Riwayat penanganan laporan
-                        </p>
+                        <dt class="text-slate-500">Masuk</dt>
+                        <dd class="mt-0.5 font-medium text-slate-900">{{ $laporan->created_at->translatedFormat('l, j F Y, H:i') }}</dd>
                     </div>
 
-                    <button type="button" id="closeHistoryModal" aria-label="Tutup">
-                        ×
-                    </button>
-
-                </div>
-
-
-                <div class="history-modal-body">
-
-                    <!-- KONDISI TERKINI -->
-                    <div class="history-current">
-
-                        <div class="history-title">
-                            KONDISI SAAT INI
-                        </div>
-
-                        <div class="history-status">
-                            {{ $laporan->statusLaporan->nama_status }}
-                        </div>
-
-                        <p>
-                            {{ $laporan->keterangan_proggress }}
-                        </p>
-
+                    <div>
+                        <dt class="text-slate-500">Barang</dt>
+                        <dd class="mt-0.5 font-medium text-slate-900">
+                            {{ $laporan->barang->nama_lengkap ?? 'Lainnya (tidak terdaftar)' }}
+                            @if ($laporan->barang?->trashed())
+                                <span class="badge badge-abu ml-1">Ditandai dihapus</span>
+                            @endif
+                        </dd>
                     </div>
 
-
-                    <!-- HISTORY -->
-                    <div class="history-list">
-
-                        @forelse ($laporan->history->sortByDesc('created_at') as $history)
-                            <div class="history-item">
-
-                                <div class="history-timeline">
-
-                                    <span class="history-dot"></span>
-
-                                </div>
-
-
-                                <div class="history-item-content">
-
-                                    <div class="history-user">
-
-                                        <strong>
-                                            {{ $history->userPengubah->nama_user }}
-                                        </strong>
-
-                                        @if ($history->userPengubah->devisi)
-                                            <span>
-                                                • {{ $history->userPengubah->devisi->nama_devisi }}
-                                            </span>
-                                        @endif
-
-                                    </div>
-
-
-                                    <small class="history-date">
-                                        {{ $history->created_at->translatedFormat('d M Y • H:i') }}
-                                    </small>
-
-
-                                    <div class="history-card">
-
-                                        <div class="history-row">
-
-                                            <span>
-                                                STATUS SEBELUMNYA
-                                            </span>
-
-                                            <strong>
-                                                {{ $history->statusLaporan?->nama_status ?? '-' }}
-                                            </strong>
-
-                                        </div>
-
-
-                                        <div class="history-row">
-
-                                            <span>
-                                                KETERANGAN
-                                            </span>
-
-                                            <p>
-                                                {{ $history->keterangan_proggress }}
-                                            </p>
-
-                                        </div>
-
-
-                                        <div class="history-row">
-
-                                            <span>
-                                                FOTO PROGRESS SEBELUMNYA
-                                            </span>
-
-                                            @if ($history->history_foto)
-                                                <img class="history-thumbnail"
-                                                    src="{{ asset('storage/' . $history->history_foto) }}"
-                                                    alt="Foto progress sebelumnya">
-                                            @else
-                                                <p class="history-no-photo">
-                                                    Belum ada foto progress pada tahap ini.
-                                                </p>
-                                            @endif
-
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        @empty
-
-                            <div class="history-empty">
-                                Belum ada riwayat penanganan.
-                            </div>
-                        @endforelse
-
+                    <div>
+                        <dt class="text-slate-500">Kategori</dt>
+                        <dd class="mt-0.5 font-medium text-slate-900">{{ $laporan->kategori->nama_kategori }}</dd>
                     </div>
 
-                </div>
+                    <div>
+                        <dt class="text-slate-500">Ruangan</dt>
+                        <dd class="mt-0.5 font-medium text-slate-900">
+                            {{ $laporan->ruangan->kode_ruangan }} - {{ $laporan->ruangan->nama_ruangan }}
+                            <span class="block text-xs font-normal text-slate-500">{{ $laporan->ruangan->gedung->nama_gedung }}, lantai {{ $laporan->ruangan->lantai }}</span>
+                        </dd>
+                    </div>
 
+                    <div>
+                        <dt class="text-slate-500">Pelapor</dt>
+                        <dd class="mt-0.5 font-medium text-slate-900">
+                            {{ $laporan->user->nama_user }}
+                            <span class="block text-xs font-normal text-slate-500">{{ $laporan->user->email }}</span>
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt class="text-slate-500">Prioritas</dt>
+                        <dd class="mt-0.5"><x-prioritas :nilai="$laporan->prioritas" /></dd>
+                    </div>
+
+                    <div>
+                        <dt class="text-slate-500">Teknisi</dt>
+                        <dd class="mt-0.5 font-medium text-slate-900">{{ $laporan->teknisi->nama_user ?? 'Belum ditugaskan' }}</dd>
+                    </div>
+                </dl>
+
+                @if ($laporan->alasan_penolakan)
+                    <div class="mx-5 mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                        <p class="font-semibold">Alasan penolakan</p>
+                        <p class="mt-1">{{ $laporan->alasan_penolakan }}</p>
+                    </div>
+                @endif
             </div>
 
+            <div class="kartu">
+                <div class="kartu-kepala">
+                    <h2 class="kartu-judul">Deskripsi kerusakan</h2>
+                </div>
+
+                <p class="kartu-isi text-sm whitespace-pre-line text-slate-700">{{ $laporan->deskripsi }}</p>
+            </div>
+
+            <div class="kartu">
+                <div class="kartu-kepala">
+                    <h2 class="kartu-judul">Foto</h2>
+                </div>
+
+                @if ($laporan->foto->isEmpty())
+                    <x-kosong judul="Tidak ada foto" />
+                @else
+                    <div class="kartu-isi grid gap-4 sm:grid-cols-2">
+                        @foreach ($laporan->foto as $foto)
+                            <figure>
+                                <a href="{{ asset('storage/' . $foto->path_file) }}" target="_blank" rel="noopener">
+                                    <img src="{{ asset('storage/' . $foto->path_file) }}" alt="Foto {{ $foto->jenis }}" class="aspect-4/3 w-full rounded-lg border border-slate-200 object-cover">
+                                </a>
+
+                                <figcaption class="mt-2 text-xs text-slate-500">
+                                    Foto {{ $foto->jenis }} · {{ $foto->created_at->translatedFormat('j M Y, H:i') }}
+                                </figcaption>
+                            </figure>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
         </div>
-    </main>
 
-    @push('scripts')
 
-        <script>
-            const inputFoto = document.getElementById('foto_progress');
-            const previewContainer = document.getElementById('preview-container');
-            const previewFoto = document.getElementById('preview-foto');
+        {{-- Kanan: riwayat status --}}
+        <div class="kartu">
+            <div class="kartu-kepala">
+                <h2 class="kartu-judul">Riwayat status</h2>
+            </div>
 
-            inputFoto.addEventListener('change', function() {
-                const file = this.files[0];
+            <ol class="kartu-isi space-y-5">
+                @foreach ($laporan->history as $riwayat)
+                    <li class="relative border-l-2 border-slate-200 pl-4">
+                        <span class="absolute top-1 -left-[5px] size-2 rounded-full bg-navy-600"></span>
 
-                if (!file) {
-                    previewContainer.style.display = 'none';
-                    previewFoto.src = '';
-                    return;
-                }
+                        <x-status :id="$riwayat->id_status" :nama="$riwayat->statusLaporan->nama_status" />
 
-                const reader = new FileReader();
+                        @if ($riwayat->catatan)
+                            <p class="mt-1.5 text-sm text-slate-700">{{ $riwayat->catatan }}</p>
+                        @endif
 
-                reader.onload = function(e) {
-                    previewFoto.src = e.target.result;
-                    previewContainer.style.display = 'block';
-                };
+                        <p class="mt-1 text-xs text-slate-500">
+                            {{ $riwayat->created_at->translatedFormat('j M Y, H:i') }}
+                            · {{ $riwayat->userPengubah->nama_user ?? 'Sistem' }}
+                        </p>
+                    </li>
+                @endforeach
+            </ol>
+        </div>
 
-                reader.readAsDataURL(file);
-            });
-        </script>
+    </div>
 
-        @if ($laporan->latitude && $laporan->longitude)
-            <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-            <script>
-                const latitude = {{ $laporan->latitude }};
-                const longitude = {{ $laporan->longitude }};
-
-                const map = L.map('map').setView(
-                    [latitude, longitude],
-                    17
-                );
-
-                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19,
-                    attribution: '&copy; OpenStreetMap contributors'
-                }).addTo(map);
-
-                L.marker([latitude, longitude])
-                    .addTo(map)
-                    .bindPopup('Lokasi laporan')
-                    .openPopup();
-            </script>
-        @endif
-
-        <script>
-            const historyButton = document.getElementById('historyButton');
-            const historyModal = document.getElementById('historyModal');
-            const closeHistoryModal = document.getElementById('closeHistoryModal');
-
-            historyButton.addEventListener('click', function() {
-                historyModal.classList.add('show');
-            });
-
-            closeHistoryModal.addEventListener('click', function() {
-                historyModal.classList.remove('show');
-            });
-
-            historyModal.addEventListener('click', function(event) {
-                if (event.target === historyModal) {
-                    historyModal.classList.remove('show');
-                }
-            });
-        </script>
-
-    @endpush
 @endsection

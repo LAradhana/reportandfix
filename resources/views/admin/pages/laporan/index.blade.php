@@ -1,157 +1,115 @@
-@extends('admin.layouts.app')
+@extends('layouts.app')
 
-@section('title', 'Daftar Laporan')
+@section('title', 'Laporan')
+@section('deskripsi', 'Semua laporan kerusakan dari pelapor, terbaru di atas.')
 
 @section('content')
 
+    <div class="kartu">
 
-    @push('styles')
-        @vite('resources/css/admin/laporan.css')
-    @endpush
+        {{-- Pencarian dan filter --}}
+        <form method="GET" action="{{ route('admin.laporan.index') }}" class="kartu-kepala grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_12rem_12rem_auto]">
+            <div class="sm:col-span-2 xl:col-span-1">
+                <label for="cari" class="sr-only">Cari laporan</label>
+                <input type="search" id="cari" name="cari" value="{{ $cari }}" placeholder="Cari nomor tiket, barang, kode ruangan, atau pelapor" class="isian">
+            </div>
 
-    <div class="admin-page">
-
-        <div class="page-header">
             <div>
-                <div class="breadcrumb">
-                    Admin System
-                </div>
-
-                <h1>Daftar Laporan</h1>
-
-                <p>
-                    Semua laporan masuk dari masyarakat — hanya dapat dilihat.
-                </p>
-            </div>
-
-            <div class="page-badge">
-                <span>▤</span>
-                {{ $laporan->count() }}
-            </div>
-        </div>
-
-
-        {{-- Filter --}}
-        <form action="{{ route('admin.laporan.index') }}" method="get">
-            <div class="report-filter">
-
-                <div class="search-box">
-                    <span>⌕</span>
-
-                    <input type="text" name="search" value="{{ request('search') }}"
-                        placeholder="Cari nama laporan atau lokasi...">
-                </div>
-
-                <select name="kategori">
+                <label for="kategori" class="sr-only">Kategori</label>
+                <select id="kategori" name="kategori" class="isian">
                     <option value="">Semua kategori</option>
-                    @forelse ($kategori as $item)
-                        <option value="{{ $item->id_kategori }}" @selected(request('kategori') == $item->id_kategori)>
-                            {{ $item->nama_kategori }}
-                        </option>
-                    @empty
-                    @endforelse
+                    @foreach ($kategori as $k)
+                        <option value="{{ $k->id_kategori }}" @selected($filterKategori == $k->id_kategori)>{{ $k->nama_kategori }}</option>
+                    @endforeach
                 </select>
+            </div>
 
-
-
-                <select name="status">
-                    <option value="">Semua Status</option>
-                    @forelse ($status as $item)
-                        <option value="{{ $item->id_status }}" @selected(request('status') == $item->id_status)>
-                            {{ $item->nama_status }}
-                        </option>
-                    @empty
-                    @endforelse
+            <div>
+                <label for="status" class="sr-only">Status</label>
+                <select id="status" name="status" class="isian">
+                    <option value="">Semua status</option>
+                    @foreach ($status as $s)
+                        <option value="{{ $s->id_status }}" @selected($filterStatus == $s->id_status)>{{ $s->nama_status }}</option>
+                    @endforeach
                 </select>
-                <button type="submit">
-                    filter
-                </button>
+            </div>
+
+            <div class="flex gap-2 sm:col-span-2 xl:col-span-1">
+                <button type="submit" class="tombol tombol-utama flex-1 xl:flex-none">Terapkan</button>
+
+                @if ($cari || $filterKategori || $filterStatus)
+                    <a href="{{ route('admin.laporan.index') }}" class="tombol tombol-garis flex-1 xl:flex-none">Reset</a>
+                @endif
             </div>
         </form>
 
-
-        {{-- Table --}}
-        <div class="report-table-wrapper">
-
-            <table class="report-table">
-
-                <thead>
-                    <tr>
-                        <th>NO.</th>
-                        <th>NAMA LAPORAN</th>
-                        <th>KATEGORI</th>
-                        <th>LOKASI</th>
-                        <th>STATUS</th>
-                        <th>TANGGAL LAPORAN</th>
-                        <th>AKSI</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @forelse ($laporan as $index => $item)
+        @if ($laporan->isEmpty())
+            <x-kosong
+                judul="{{ $cari || $filterKategori || $filterStatus ? 'Tidak ada laporan yang cocok' : 'Belum ada laporan' }}"
+                pesan="{{ $cari || $filterKategori || $filterStatus ? 'Coba ubah kata kunci atau filter.' : 'Laporan dari pelapor akan muncul di sini.' }}" />
+        @else
+            <div class="overflow-x-auto">
+                <table class="tabel">
+                    <thead>
                         <tr>
-                            <td>{{ $index + 1 }}</td>
-
-                            <td>
-                                <strong>
-                                    {{ $item->nama_laporan }}
-                                </strong>
-                            </td>
-
-                            <td>
-                                <span class="category-badge">
-                                    {{ $item->kategori->nama_kategori }}
-                                </span>
-                            </td>
-
-                            <td>
-                                {{ $item->lokasi }}
-                            </td>
-
-                            @php
-                                $statusKey = match ($item->id_status) {
-                                    1 => 'waiting',
-                                    2 => 'postponed',
-                                    3 => 'rejected',
-                                    4 => 'accepted',
-                                    5 => 'processing',
-                                    6 => 'completed',
-                                    default => 'unknown',
-                                };
-                            @endphp
-
-                            <td>
-                                <span class="status-badge status-{{ $statusKey }}">
-                                    ● {{ $item->statusLaporan->nama_status }}
-                                </span>
-                            </td>
-
-                            <td>
-                                {{ $item->created_at }}
-                            </td>
-
-                            <td>
-                                <a href="{{ route('admin.laporan.show', $item->id_laporan) }}" class="btn-detail">
-                                    ◉
-                                    <span>Lihat Detail</span>
-                                </a>
-                            </td>
+                            <th>No. Tiket</th>
+                            <th>Barang</th>
+                            <th>Pelapor</th>
+                            <th>Prioritas</th>
+                            <th>Status</th>
+                            <th>Tindakan</th>
                         </tr>
+                    </thead>
 
-                    @empty
-                    @endforelse
+                    <tbody>
+                        @foreach ($laporan as $item)
+                            <tr>
+                                <td>
+                                    <p class="font-medium text-slate-900">{{ $item->nomor_tiket }}</p>
+                                    <p class="text-xs text-slate-500">{{ $item->created_at->translatedFormat('j M Y, H:i') }}</p>
+                                </td>
 
-                </tbody>
+                                <td>
+                                    <p class="font-medium text-slate-900">{{ $item->barang->nama_lengkap ?? 'Lainnya' }}</p>
+                                    <p class="text-xs text-slate-500">{{ $item->ruangan->kode_ruangan }} · {{ $item->kategori->nama_kategori }}</p>
+                                </td>
 
-            </table>
+                                <td>{{ $item->user->nama_user }}</td>
 
-        </div>
+                                <td><x-prioritas :nilai="$item->prioritas" /></td>
 
+                                <td><x-status :id="$item->id_status" :nama="$item->statusLaporan->nama_status" /></td>
 
-        <div class="table-footer">
-            Menampilkan {{ $laporan->count() }} dari {{ $totalLaporan }} laporan
-        </div>
+                                <td>
+                                    <a href="{{ route('admin.laporan.show', $item->id_laporan) }}" class="font-semibold text-navy-700 hover:underline">Lihat</a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
 
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-5 py-3 text-sm text-slate-500">
+                <p>Menampilkan {{ $laporan->firstItem() }}–{{ $laporan->lastItem() }} dari {{ $laporan->total() }} laporan</p>
+
+                {{-- Pindah halaman (15 laporan per halaman) --}}
+                @if ($laporan->hasPages())
+                    <div class="flex gap-2">
+                        @if ($laporan->onFirstPage())
+                            <span class="tombol tombol-garis tombol-kecil opacity-50">Sebelumnya</span>
+                        @else
+                            <a href="{{ $laporan->previousPageUrl() }}" class="tombol tombol-garis tombol-kecil">Sebelumnya</a>
+                        @endif
+
+                        @if ($laporan->hasMorePages())
+                            <a href="{{ $laporan->nextPageUrl() }}" class="tombol tombol-garis tombol-kecil">Berikutnya</a>
+                        @else
+                            <span class="tombol tombol-garis tombol-kecil opacity-50">Berikutnya</span>
+                        @endif
+                    </div>
+                @endif
+            </div>
+        @endif
     </div>
 
 @endsection

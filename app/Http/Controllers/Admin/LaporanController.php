@@ -3,70 +3,62 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Models\Kategori;
 use App\Models\Laporan;
 use App\Models\StatusLaporan;
-use App\Models\Kategori;
+use Illuminate\Http\Request;
 
 class LaporanController extends Controller
 {
-    
-
+    // Daftar semua laporan + pencarian dan filter kategori/status
     public function index(Request $request)
     {
-        $user = Auth::user();
+        $cari = trim((string) $request->query('cari'));
+        $filterKategori = $request->query('kategori');
+        $filterStatus = $request->query('status');
 
-        // $laporan = Laporan::latest()->get();
-        $status = StatusLaporan::all();
-        $kategori = Kategori::all();
-
-        $search = $request->search;
-        $fstatus = $request->status;
-        $fkategori = $request->kategori;
-        // dump($search, $fstatus, $fkategori);
-        $laporan = Laporan::when($search, function ($query) use ($search) {
-            $query->where('nama_laporan', 'LIKE', "%$search%")
-                ->orWhere('lokasi', 'LIKE', "%$search%");
-        })
-            ->when($fstatus, function ($query) use ($fstatus) {
-                $query->where('id_status', $fstatus);
+        $laporan = Laporan::with(['ruangan', 'barang', 'kategori', 'user', 'statusLaporan'])
+            // cari di nomor tiket, nama barang, kode ruangan, atau nama pelapor
+            ->when($cari, function ($query) use ($cari) {
+                $query->where(function ($query) use ($cari) {
+                    $query->where('nomor_tiket', 'like', "%{$cari}%")
+                        ->orWhereHas('barang', fn ($q) => $q->where('nama_barang', 'like', "%{$cari}%"))
+                        ->orWhereHas('ruangan', fn ($q) => $q->where('kode_ruangan', 'like', "%{$cari}%"))
+                        ->orWhereHas('user', fn ($q) => $q->where('nama_user', 'like', "%{$cari}%"));
+                });
             })
-            ->when($fkategori, function ($query) use ($fkategori) {
-                $query->where('id_kategori', $fkategori);
-            })
+            ->when($filterKategori, fn ($query) => $query->where('id_kategori', $filterKategori))
+            ->when($filterStatus, fn ($query) => $query->where('id_status', $filterStatus))
             ->latest()
-            ->get();
+            ->paginate(15)
+            ->withQueryString();
 
-        $totalLaporan = Laporan::all()->count();
-
-
-        return view(
-            'admin.pages.laporan.index',
-            compact(
-                'user',
-                'laporan',
-                'status',
-                'kategori',
-                'fkategori',
-                'fstatus',
-                'search',
-                'totalLaporan'
-            )
-        );
+        return view('admin.pages.laporan.index', [
+            'laporan' => $laporan,
+            'kategori' => Kategori::orderBy('id_kategori')->get(),
+            'status' => StatusLaporan::orderBy('id_status')->get(),
+            'cari' => $cari,
+            'filterKategori' => $filterKategori,
+            'filterStatus' => $filterStatus,
+        ]);
     }
 
-    public function show(int $id_laporan)
-    {   
-        $user = Auth::User();
-
-        $laporan = Laporan::findOrFail($id_laporan);
-        // dd($laporan->keterangan_proggress);
-        
-        return view('admin.pages.laporan.show', 
-        compact(
+    // Detail satu laporan: data laporan, foto, dan riwayat status
+    public function show($id_laporan)
+    {
+        $laporan = Laporan::with([
+            'ruangan.gedung',
+            'barang',
+            'kategori',
             'user',
-            'laporan',
-            ));
+            'teknisi',
+            'statusLaporan',
+            'foto',
+            'history' => fn ($query) => $query->with(['statusLaporan', 'userPengubah'])->oldest(),
+        ])->findOrFail($id_laporan);
+
+        return view('admin.pages.laporan.show', [
+            'laporan' => $laporan,
+        ]);
     }
 }
