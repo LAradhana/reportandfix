@@ -13,18 +13,30 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'nomor_tiket',
     'id_user',
     'id_ruangan',
+    'id_barang',
     'id_kategori',
     'id_teknisi',
     'deskripsi',
     'id_status',
     'prioritas',
     'alasan_penolakan',
+    'kelengkapan_data',
+    'hasil_pemeriksaan',
+    'catatan_pemeriksaan',
+    'tampilkan_catatan',
 ])]
 
 class Laporan extends Model
 {
     protected  $table = 'laporan';
     protected $primaryKey = 'id_laporan';
+
+    protected function casts(): array
+    {
+        return [
+            'tampilkan_catatan' => 'boolean',
+        ];
+    }
 
     // pelapor yang membuat laporan
     public function user(): BelongsTo
@@ -53,6 +65,17 @@ class Laporan extends Model
             'id_ruangan',
             'id_ruangan',
         );
+    }
+
+    // barang yang rusak (kosong = "Lainnya");
+    // withTrashed: barang yang sudah ditandai dihapus tetap terbaca di laporan lama
+    public function barang(): BelongsTo
+    {
+        return $this->belongsTo(
+            Barang::class,
+            'id_barang',
+            'id_barang',
+        )->withTrashed();
     }
 
     public function kategori(): BelongsTo
