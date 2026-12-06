@@ -10,9 +10,8 @@ return new class extends Migration
     {
         Schema::create('gedung', function (Blueprint $table) {
             $table->id('id_gedung');
-            $table->string('kode_gedung', 10)
-                ->unique();
-            $table->string('nama_gedung');
+            $table->string('nama_gedung', 100)
+                ->unique(); // gedung cukup dibedakan dari namanya
             $table->timestamps();
         });
     }

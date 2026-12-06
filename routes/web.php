@@ -11,6 +11,8 @@ use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 use App\Http\Controllers\Admin\AkunController as AdminAkunController;
 use App\Http\Controllers\Admin\RuanganController as AdminRuanganController;
 use App\Http\Controllers\Admin\BarangController as AdminBarangController;
+use App\Http\Controllers\Admin\GedungController as AdminGedungController;
+use App\Http\Controllers\Admin\KategoriController as AdminKategoriController;
 
 // Halaman awal: belum login → login; sudah login → halaman sesuai peran
 Route::get('/', function () {
@@ -107,6 +109,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::delete('/admin/ruangan/{id_ruangan}', [AdminRuanganController::class, 'destroy'])
         ->name('admin.ruangan.destroy');
 
+    // tambah/hapus gedung dari dropdown di Data Ruangan (dipanggil JavaScript)
+    Route::post('/admin/gedung', [AdminGedungController::class, 'store'])
+        ->name('admin.gedung.store');
+
+    Route::delete('/admin/gedung/{id_gedung}', [AdminGedungController::class, 'destroy'])
+        ->name('admin.gedung.destroy');
+
     Route::get('/admin/barang', [AdminBarangController::class, 'index'])
         ->name('admin.barang.index');
 
@@ -115,4 +124,11 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::delete('/admin/barang/{id_barang}', [AdminBarangController::class, 'destroy'])
         ->name('admin.barang.destroy');
+
+    // tambah/hapus kategori dari dropdown di Data Barang (dipanggil JavaScript)
+    Route::post('/admin/kategori', [AdminKategoriController::class, 'store'])
+        ->name('admin.kategori.store');
+
+    Route::delete('/admin/kategori/{id_kategori}', [AdminKategoriController::class, 'destroy'])
+        ->name('admin.kategori.destroy');
 });

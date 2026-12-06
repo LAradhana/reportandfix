@@ -11,26 +11,48 @@ use Illuminate\Support\Facades\DB;
 
 class BarangController extends Controller
 {
-    // Daftar barang (bisa difilter per ruangan) + form tambah
+    // Daftar barang bertingkat: pilih ruangan → pilih kategori → barang dikelompokkan per nama
+    // (Meja 1–30 jadi satu kelompok "Meja"), plus form tambah
     public function index(Request $request)
     {
-        $filterRuangan = $request->query('ruangan');
+        $ruangan = Ruangan::orderBy('kode_ruangan')->get();
+        $kategori = Kategori::orderBy('id_kategori')->get();
 
-        $barang = Barang::with(['ruangan', 'kategori'])
-            ->withCount(['laporan as laporan_aktif_count' => function ($query) {
-                $query->whereIn('id_status', [1, 2, 3]); // Dilaporkan, Ditugaskan, Diproses
-            }])
-            ->when($filterRuangan, fn ($query) => $query->where('id_ruangan', $filterRuangan))
-            ->get()
-            // urut: kode ruangan, nama barang, nomor urut (Meja 2 sebelum Meja 10)
-            ->sortBy(fn ($b) => sprintf('%s|%s|%05d', $b->ruangan->kode_ruangan, $b->nama_barang, $b->nomor_urut))
-            ->values();
+        $ruanganDipilih = $ruangan->firstWhere('id_ruangan', $request->query('ruangan'));
+        $kategoriDipilih = $ruanganDipilih ? $kategori->firstWhere('id_kategori', $request->query('kategori')) : null;
+
+        // jumlah barang per kategori di ruangan yang dipilih, untuk kartu kategori
+        $jumlahPerKategori = collect();
+
+        if ($ruanganDipilih) {
+            $jumlahPerKategori = Barang::where('id_ruangan', $ruanganDipilih->id_ruangan)
+                ->selectRaw('id_kategori, count(*) as jumlah')
+                ->groupBy('id_kategori')
+                ->pluck('jumlah', 'id_kategori');
+        }
+
+        // barang kategori yang dipilih, dikelompokkan per nama barang
+        $kelompokBarang = collect();
+
+        if ($kategoriDipilih) {
+            $kelompokBarang = Barang::where('id_ruangan', $ruanganDipilih->id_ruangan)
+                ->where('id_kategori', $kategoriDipilih->id_kategori)
+                ->withCount(['laporan as laporan_aktif_count' => function ($query) {
+                    $query->whereIn('id_status', [1, 2, 3]); // Dilaporkan, Ditugaskan, Diproses
+                }])
+                ->orderBy('nama_barang')
+                ->orderBy('nomor_urut')
+                ->get()
+                ->groupBy('nama_barang');
+        }
 
         return view('admin.pages.barang.index', [
-            'barang' => $barang,
-            'ruangan' => Ruangan::orderBy('kode_ruangan')->get(),
-            'kategori' => Kategori::orderBy('id_kategori')->get(),
-            'filterRuangan' => $filterRuangan,
+            'ruangan' => $ruangan,
+            'kategori' => $kategori,
+            'ruanganDipilih' => $ruanganDipilih,
+            'kategoriDipilih' => $kategoriDipilih,
+            'jumlahPerKategori' => $jumlahPerKategori,
+            'kelompokBarang' => $kelompokBarang,
         ]);
     }
 
@@ -84,7 +106,7 @@ class BarangController extends Controller
             : "{$data['nama_barang']} {$awal}–{$akhir}";
 
         return redirect()
-            ->route('admin.barang.index', ['ruangan' => $data['id_ruangan']])
+            ->route('admin.barang.index', ['ruangan' => $data['id_ruangan'], 'kategori' => $data['id_kategori']])
             ->with('success', "{$data['jumlah']} barang ditambahkan di {$kode}: {$rentang}.");
     }
 

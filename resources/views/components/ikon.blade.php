@@ -62,6 +62,10 @@
             <path d="m6 9 6 6 6-6" />
         @break
 
+        @case('minus')
+            <path d="M5 12h14" />
+        @break
+
         @case('plus')
             <path d="M5 12h14" />
             <path d="M12 5v14" />
