@@ -49,6 +49,15 @@
         </a>
 
 
+        <a
+            href="{{ route('admin.ruangan.index') }}"
+            class="nav-item {{ request()->is('admin/ruangan*') ? 'active' : '' }}"
+        >
+            <span>🚪</span>
+            Data Ruangan
+        </a>
+
+
 
     </nav>
 

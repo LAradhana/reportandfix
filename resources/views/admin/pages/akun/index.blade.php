@@ -7,15 +7,6 @@
     @push('styles')
         {{-- Pakai gaya tabel yang sama dengan halaman Daftar Laporan --}}
         @vite('resources/css/admin/laporan.css')
-
-        <style>
-            .role-form { display: flex; gap: 8px; }
-            .role-form select { min-width: 110px; height: 36px; padding: 0 10px; border: 1px solid #d5deea; border-radius: 7px; background: #fff; }
-            .role-form button { height: 36px; padding: 0 14px; border: none; border-radius: 7px; background: var(--admin-navy); color: #fff; font-weight: 600; cursor: pointer; }
-            .flash { padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
-            .flash-success { background: #ecfdf5; color: #047857; }
-            .flash-error { background: #fff0f0; color: #c53030; }
-        </style>
     @endpush
 
     <div class="admin-page">
@@ -96,7 +87,7 @@
                                 @elseif ($item->email === $adminUtama)
                                     Admin utama
                                 @else
-                                    <form class="role-form" method="POST" action="{{ route('admin.akun.update-role', $item->id_user) }}">
+                                    <form class="inline-form" method="POST" action="{{ route('admin.akun.update-role', $item->id_user) }}">
                                         @csrf
                                         @method('PATCH')
 
