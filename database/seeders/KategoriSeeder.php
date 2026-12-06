@@ -16,6 +16,7 @@ class KategoriSeeder extends Seeder
             'Perabot',
             'Multimedia',
             'Jaringan & TI',
+            'Lainnya', // barang yang tidak masuk kategori lain
         ];
 
         foreach ($data as $nama) {
