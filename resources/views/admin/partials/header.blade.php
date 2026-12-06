@@ -19,6 +19,8 @@
 
     <div class="admin-user">
 
+        @include('partials.lonceng')
+
         <div class="admin-user-info">
 
             <strong>

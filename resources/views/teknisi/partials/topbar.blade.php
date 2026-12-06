@@ -18,6 +18,8 @@
 
     <div class="topbar-user">
 
+        @include('partials.lonceng')
+
         <div class="topbar-division">
             <span class="division-icon">
                 ▦

@@ -28,6 +28,8 @@ $user = auth()->user();
             Laporan Saya
         </a>
 
+        @include('partials.lonceng')
+
     </nav>
 
 
