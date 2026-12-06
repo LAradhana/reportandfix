@@ -441,3 +441,69 @@ a {
         display: none;
     }
 }
+
+/* =========================
+   PESAN & FORM KECIL
+   (dipakai Data Akun dan Data Ruangan)
+========================= */
+
+.flash {
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.flash-success { background: #ecfdf5; color: #047857; }
+.flash-error { background: #fff0f0; color: #c53030; }
+
+.inline-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* form tambah di atas tabel boleh turun baris di layar sempit */
+.form-card .inline-form {
+    flex-wrap: wrap;
+}
+
+.inline-form select,
+.inline-form input {
+    height: 36px;
+    min-width: 110px;
+    padding: 0 10px;
+    border: 1px solid #d5deea;
+    border-radius: 7px;
+    background: #fff;
+    font-size: 14px;
+}
+
+.inline-form button {
+    height: 36px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 7px;
+    background: var(--admin-navy);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.inline-form button.btn-hapus {
+    background: #c53030;
+}
+
+.form-card {
+    padding: 14px;
+    margin-bottom: 16px;
+    background: #fff;
+    border: 1px solid #dbe3ef;
+    border-radius: 10px;
+}
+
+.field-error {
+    margin-top: 8px;
+    color: #c53030;
+    font-size: 13px;
+}
