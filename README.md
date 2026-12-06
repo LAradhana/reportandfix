@@ -35,7 +35,7 @@ Setiap perubahan status wajib tercatat di tabel riwayat (status, catatan, diubah
 
 ## Fitur Must
 - FR-01: login + pembatasan akses per peran (middleware; akses ke halaman peran lain → 403).
-- FR-02: lapor lewat `/lapor`, ruangan dipilih dari dropdown ruangan yang terdaftar, lalu barang dari dropdown barang di ruangan itu (ada pilihan "Lainnya" untuk kerusakan yang tidak terdaftar), kategori, deskripsi, foto JPG/PNG maks. 5 MB. Disimpan dengan nomor tiket, status Dilaporkan.
+- FR-02: lapor lewat `/lapor`, ruangan dipilih dari dropdown ruangan yang terdaftar, lalu barang dari dropdown barang di ruangan itu (ada pilihan "Lainnya" untuk kerusakan yang tidak terdaftar), kategori (otomatis mengikuti kategori barang; dipilih sendiri hanya bila barangnya "Lainnya"), deskripsi, foto JPG/PNG maks. 5 MB. Disimpan dengan nomor tiket, status Dilaporkan.
 - FR-03: admin memeriksa laporan masuk (yang belum diteruskan) secara manual: daftar periksa, hasil pemeriksaan, catatan yang bisa ditampilkan ke pelapor. Lalu menolak dengan alasan (wajib, dibaca pelapor), atau memilih prioritas (rendah/sedang/tinggi) + teknisi yang masih punya slot → Ditugaskan.
 - FR-04: teknisi Mulai Perbaikan → Diproses; unggah foto bukti + catatan (foto wajib) → Selesai, atau tandai Tidak Selesai + alasan (wajib).
 - FR-05: pelapor melihat riwayat laporannya; tiap laporan bisa dibuka (dropdown) untuk melihat riwayat status, alasan penolakan, dan alasan tidak selesai (tanpa tombol konfirmasi).
@@ -43,7 +43,7 @@ Setiap perubahan status wajib tercatat di tabel riwayat (status, catatan, diubah
 - Pendukung: registrasi mandiri (menjadi pelapor) dan halaman Data Akun untuk admin (daftar akun, ubah peran).
 
 ## Fitur tambahan
-- Data barang: admin mendaftarkan barang per ruangan dan bisa menandainya dihapus.
+- Data barang: admin mendaftarkan barang per ruangan dengan kategori dan nomor urut (mis. Meja 1 s.d. Meja 30). Banyak barang bisa ditambah sekaligus: nama + jumlah, nomor urut otomatis melanjutkan nomor terakhir; nomor barang yang ditandai dihapus tidak dipakai ulang. Kategori barang sama dengan kategori laporan, termasuk "Lainnya" untuk barang yang tidak masuk kategori lain. Admin bisa menandai barang dihapus.
 - Notifikasi lonceng (dalam aplikasi, semua peran): ikon lonceng, jumlah belum dibaca, daftar notifikasi.
 - Teknisi: dashboard ringkas dan riwayat laporan (Selesai/Tidak Selesai).
 - Admin: tindak lanjut laporan Tidak Selesai (tandai barang dihapus jika memungkinkan).
@@ -69,7 +69,7 @@ Notifikasi database bawaan Laravel.
 - Teknisi menandai Tidak Selesai → admin dan pelapor (hanya lonceng, tanpa email).
 
 ## Tabel (sesuai ERD proposal)
-users (role: pelapor/admin/teknisi), gedung, ruangan (kode_ruangan unik), barang (ruangan_id, nama_barang, tanda dihapus), kategori,
+users (role: pelapor/admin/teknisi), gedung, ruangan (kode_ruangan unik), barang (ruangan_id, kategori_id, nama_barang, nomor_urut, tanda dihapus), kategori (termasuk "Lainnya"),
 laporan (nomor_tiket, ruangan_id, barang_id nullable = "Lainnya", kategori_id, pelapor_id, teknisi_id nullable, status, prioritas, alasan_penolakan, hasil pemeriksaan admin),
 foto_laporan (jenis: kerusakan/perbaikan, path_file), riwayat_status, notifications (bawaan Laravel).
 Status: Dilaporkan, Ditugaskan, Diproses, Selesai, Ditolak, Tidak Selesai.
