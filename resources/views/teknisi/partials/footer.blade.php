@@ -4,7 +4,7 @@
 <footer class="devisi-footer">
 
     <span>
-        © {{ date('Y') }} LAPORINFRA — Sistem Pengaduan Infrastruktur Publik
+        © {{ date('Y') }} Report &amp; Fix — Helpdesk Fasilitas Kampus
     </span>
 
     <span>

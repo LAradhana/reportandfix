@@ -12,7 +12,7 @@ $user = auth()->user();
             </div>
 
             <div class="logo-text">
-                LAPOR<span>INFRA</span>
+                REPORT<span>&amp;FIX</span>
             </div>
 
         </a>

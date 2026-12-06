@@ -7,7 +7,7 @@
 @section('page-title', 'Dashboard Admin')
 
 
-@section('page-description', 'Kelola data dan pantau sistem pelaporan LAPORINFRA.')
+@section('page-description', 'Kelola dan pantau laporan kerusakan fasilitas kampus.')
 
 
 @push('styles')

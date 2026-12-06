@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>
-        @yield('title', 'Dashboard Admin') - LAPORINFRA
+        @yield('title', 'Dashboard Admin') - Report &amp; Fix
     </title>
 
     @vite(['resources/css/admin/app.css', 'resources/css/lonceng.css'])

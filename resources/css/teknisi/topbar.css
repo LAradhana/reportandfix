@@ -123,7 +123,8 @@
 @media (max-width: 700px) {
 
     .topbar-title p,
-    .topbar-user-info {
+    .topbar-user-info,
+    .topbar-division {
         display: none;
     }
 

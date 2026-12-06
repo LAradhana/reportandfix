@@ -7,7 +7,7 @@
         </div>
 
         <div class="brand-text">
-            LAPOR<span>INFRA</span>
+            REPORT<span>&amp;FIX</span>
         </div>
     </div>
 

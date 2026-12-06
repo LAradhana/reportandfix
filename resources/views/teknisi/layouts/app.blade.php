@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>
-        @yield('title', 'Dashboard Devisi')
+        @yield('title', 'Teknisi') - Report &amp; Fix
     </title>
 
     @vite([

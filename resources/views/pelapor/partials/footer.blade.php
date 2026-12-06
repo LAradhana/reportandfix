@@ -1,12 +1,12 @@
 <footer class="footer">
 
     <span>
-        © {{ date('Y') }} LAPORINFRA —
-        Sistem Pengaduan Infrastruktur Publik
+        © {{ date('Y') }} Report &amp; Fix —
+        Helpdesk Fasilitas Kampus
     </span>
 
     <span>
-        Layanan Publik Republik Indonesia
+        Layanan Sarana &amp; Prasarana Kampus
     </span>
 
 </footer>
