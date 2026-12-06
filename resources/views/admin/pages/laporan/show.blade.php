@@ -4,7 +4,8 @@
 @section('deskripsi', 'Detail laporan, foto, dan riwayat status.')
 
 @section('aksi')
-    <a href="{{ route('admin.laporan.index') }}" class="tombol tombol-garis">
+    {{-- laporan yang belum diteruskan kembali ke Laporan Masuk --}}
+    <a href="{{ route($laporan->id_status == 1 ? 'admin.laporan.masuk' : 'admin.laporan.index') }}" class="tombol tombol-garis">
         <x-ikon nama="arrow-left" class="size-4" />
         Kembali
     </a>
@@ -118,30 +119,150 @@
         </div>
 
 
-        {{-- Kanan: riwayat status --}}
-        <div class="kartu">
-            <div class="kartu-kepala">
-                <h2 class="kartu-judul">Riwayat status</h2>
-            </div>
+        {{-- Kanan: pemeriksaan manual dan riwayat status --}}
+        <div class="space-y-6">
 
-            <ol class="kartu-isi space-y-5">
-                @foreach ($laporan->history as $riwayat)
-                    <li class="relative border-l-2 border-slate-200 pl-4">
-                        <span class="absolute top-1 -left-[5px] size-2 rounded-full bg-navy-600"></span>
+            @if ($laporan->id_status == 1)
+                {{-- Laporan belum diteruskan: admin memeriksa dulu sebelum menolak/menugaskan --}}
+                <form method="POST" action="{{ route('admin.laporan.periksa', $laporan->id_laporan) }}" class="kartu">
+                    @csrf
+                    @method('PATCH')
 
-                        <x-status :id="$riwayat->id_status" :nama="$riwayat->statusLaporan->nama_status" />
+                    <div class="kartu-kepala">
+                        <div>
+                            <h2 class="kartu-judul">Pemeriksaan manual</h2>
+                            <p class="kartu-sub">
+                                {{ $laporan->hasil_pemeriksaan ? 'Sudah diperiksa. Simpan lagi bila ingin mengubah.' : 'Periksa kelengkapan dan kebenaran laporan.' }}
+                            </p>
+                        </div>
+                    </div>
 
-                        @if ($riwayat->catatan)
-                            <p class="mt-1.5 text-sm text-slate-700">{{ $riwayat->catatan }}</p>
+                    <div class="kartu-isi space-y-5">
+
+                        {{-- Daftar periksa: hal-hal yang dicek admin --}}
+                        <div>
+                            <p class="label">Daftar periksa</p>
+
+                            <ol class="list-inside list-decimal space-y-1 text-sm text-slate-700">
+                                <li>Foto memperlihatkan kerusakan dengan jelas.</li>
+                                <li>Deskripsi menjelaskan kerusakan dan sesuai dengan foto.</li>
+                                <li>Ruangan dan barang yang dipilih sesuai.</li>
+                                <li>Bukan laporan ganda untuk kerusakan yang sama.</li>
+                            </ol>
+
+                            @if ($laporanLainAktif->isNotEmpty())
+                                <p class="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                                    Barang ini masih punya laporan aktif lain:
+                                    @foreach ($laporanLainAktif as $lain)
+                                        <a href="{{ route('admin.laporan.show', $lain->id_laporan) }}" class="font-semibold underline">{{ $lain->nomor_tiket }}</a>{{ $loop->last ? '.' : ',' }}
+                                    @endforeach
+                                </p>
+                            @elseif ($laporan->id_barang)
+                                <p class="bantuan">Tidak ada laporan aktif lain untuk barang ini.</p>
+                            @endif
+                        </div>
+
+                        <fieldset>
+                            <legend class="label">Kelengkapan data</legend>
+
+                            <div class="flex flex-wrap gap-2">
+                                @foreach (['lengkap' => 'Lengkap', 'tidak_lengkap' => 'Tidak lengkap'] as $nilai => $teks)
+                                    <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm has-checked:border-navy-600 has-checked:bg-navy-50">
+                                        <input type="radio" name="kelengkapan_data" value="{{ $nilai }}" class="accent-navy-800"
+                                            @checked(old('kelengkapan_data', $laporan->kelengkapan_data) === $nilai)>
+                                        {{ $teks }}
+                                    </label>
+                                @endforeach
+                            </div>
+
+                            @error('kelengkapan_data') <p class="galat">{{ $message }}</p> @enderror
+                        </fieldset>
+
+                        <fieldset>
+                            <legend class="label">Hasil pemeriksaan</legend>
+
+                            <div class="flex flex-wrap gap-2">
+                                @foreach (['layak' => 'Layak diteruskan', 'tidak_layak' => 'Tidak layak'] as $nilai => $teks)
+                                    <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm has-checked:border-navy-600 has-checked:bg-navy-50">
+                                        <input type="radio" name="hasil_pemeriksaan" value="{{ $nilai }}" class="accent-navy-800"
+                                            @checked(old('hasil_pemeriksaan', $laporan->hasil_pemeriksaan) === $nilai)>
+                                        {{ $teks }}
+                                    </label>
+                                @endforeach
+                            </div>
+
+                            @error('hasil_pemeriksaan') <p class="galat">{{ $message }}</p> @enderror
+                        </fieldset>
+
+                        <div>
+                            <label for="catatan_pemeriksaan" class="label">Catatan <span class="font-normal text-slate-400">(opsional)</span></label>
+                            <textarea id="catatan_pemeriksaan" name="catatan_pemeriksaan" rows="3" maxlength="500" class="isian"
+                                placeholder="Mis. foto kurang jelas, mohon kirim laporan baru dengan foto yang lebih dekat.">{{ old('catatan_pemeriksaan', $laporan->catatan_pemeriksaan) }}</textarea>
+                            @error('catatan_pemeriksaan') <p class="galat">{{ $message }}</p> @enderror
+                        </div>
+
+                        <label class="flex items-center gap-2 text-sm text-slate-700">
+                            <input type="checkbox" name="tampilkan_catatan" value="1" class="size-4 accent-navy-800"
+                                @checked(old('tampilkan_catatan', $laporan->tampilkan_catatan))>
+                            Tampilkan catatan ke pelapor
+                        </label>
+
+                        <button type="submit" class="tombol tombol-utama w-full">Simpan pemeriksaan</button>
+                    </div>
+                </form>
+
+            @elseif ($laporan->hasil_pemeriksaan)
+                {{-- Laporan sudah diteruskan: hasil pemeriksaan hanya ditampilkan --}}
+                <div class="kartu">
+                    <div class="kartu-kepala">
+                        <h2 class="kartu-judul">Hasil pemeriksaan</h2>
+                    </div>
+
+                    <dl class="kartu-isi space-y-3 text-sm">
+                        <div>
+                            <dt class="text-slate-500">Kelengkapan data</dt>
+                            <dd class="mt-0.5 font-medium text-slate-900">{{ $laporan->kelengkapan_data === 'lengkap' ? 'Lengkap' : 'Tidak lengkap' }}</dd>
+                        </div>
+
+                        <div>
+                            <dt class="text-slate-500">Hasil</dt>
+                            <dd class="mt-0.5 font-medium text-slate-900">{{ $laporan->hasil_pemeriksaan === 'layak' ? 'Layak diteruskan' : 'Tidak layak' }}</dd>
+                        </div>
+
+                        @if ($laporan->catatan_pemeriksaan)
+                            <div>
+                                <dt class="text-slate-500">Catatan ({{ $laporan->tampilkan_catatan ? 'ditampilkan ke pelapor' : 'hanya untuk admin' }})</dt>
+                                <dd class="mt-0.5 whitespace-pre-line text-slate-700">{{ $laporan->catatan_pemeriksaan }}</dd>
+                            </div>
                         @endif
+                    </dl>
+                </div>
+            @endif
 
-                        <p class="mt-1 text-xs text-slate-500">
-                            {{ $riwayat->created_at->translatedFormat('j M Y, H:i') }}
-                            · {{ $riwayat->userPengubah->nama_user ?? 'Sistem' }}
-                        </p>
-                    </li>
-                @endforeach
-            </ol>
+            <div class="kartu">
+                <div class="kartu-kepala">
+                    <h2 class="kartu-judul">Riwayat status</h2>
+                </div>
+
+                <ol class="kartu-isi space-y-5">
+                    @foreach ($laporan->history as $riwayat)
+                        <li class="relative border-l-2 border-slate-200 pl-4">
+                            <span class="absolute top-1 -left-[5px] size-2 rounded-full bg-navy-600"></span>
+
+                            <x-status :id="$riwayat->id_status" :nama="$riwayat->statusLaporan->nama_status" />
+
+                            @if ($riwayat->catatan)
+                                <p class="mt-1.5 text-sm text-slate-700">{{ $riwayat->catatan }}</p>
+                            @endif
+
+                            <p class="mt-1 text-xs text-slate-500">
+                                {{ $riwayat->created_at->translatedFormat('j M Y, H:i') }}
+                                · {{ $riwayat->userPengubah->nama_user ?? 'Sistem' }}
+                            </p>
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
         </div>
 
     </div>
