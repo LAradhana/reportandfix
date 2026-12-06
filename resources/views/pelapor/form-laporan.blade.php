@@ -1,66 +1,28 @@
-@extends('pelapor.layouts.app')
+@extends('layouts.app')
 
-@section('title', 'Buat Laporan Baru')
-
-@push('styles')
-    @vite('resources/css/pelapor/form-laporan.css')
-@endpush
+@section('title', 'Buat Laporan')
+@section('deskripsi', 'Laporkan fasilitas kampus yang rusak. Pilih ruangan, lalu barang yang rusak di ruangan itu.')
 
 @section('content')
 
-    <div class="form-container">
-
-        <a href="{{ route('pelapor.laporan-saya') }}" class="back-link">
-            ← Kembali ke Laporan Saya
-        </a>
-
-        <section class="page-header">
-
-            <h1>
-                Buat Laporan Baru
-            </h1>
-
-            <p>
-                Laporkan fasilitas kampus yang rusak. Pilih ruangan, lalu barang yang rusak di ruangan itu.
-            </p>
-
-        </section>
-
-
-        <section class="form-card">
-
-            <div class="form-header">
-
-                <div class="form-icon">
-                    ▣
-                </div>
-
-                <div>
-
-                    <h2>
-                        Formulir Laporan
-                    </h2>
-
-                    <p>
-                        Kolom bertanda <span>*</span> wajib diisi
-                    </p>
-
-                </div>
-
+    <div class="kartu max-w-3xl">
+        <div class="kartu-kepala">
+            <div>
+                <h2 class="kartu-judul">Formulir laporan</h2>
+                <p class="kartu-sub">Kolom bertanda <span class="text-red-600">*</span> wajib diisi.</p>
             </div>
+        </div>
 
+        <form method="POST" action="{{ route('pelapor.form-laporan.store') }}" enctype="multipart/form-data">
+            @csrf
 
-            <form method="POST" action="{{ route('pelapor.form-laporan.store') }}" enctype="multipart/form-data">
-                @csrf
+            <div class="kartu-isi space-y-5">
 
                 {{-- 1. Ruangan --}}
-                <div class="form-group">
+                <div>
+                    <label for="id_ruangan" class="label">Ruangan <span class="text-red-600">*</span></label>
 
-                    <label for="id_ruangan">
-                        Ruangan <span>*</span>
-                    </label>
-
-                    <select id="id_ruangan" name="id_ruangan" required>
+                    <select id="id_ruangan" name="id_ruangan" class="isian" required>
                         <option value="">Pilih ruangan</option>
 
                         @foreach ($ruangan->groupBy(fn ($r) => $r->gedung->nama_gedung) as $namaGedung => $daftarRuangan)
@@ -74,43 +36,29 @@
                         @endforeach
                     </select>
 
-                    @error('id_ruangan')
-                        <small class="form-error">{{ $message }}</small>
-                    @enderror
-
+                    @error('id_ruangan') <p class="galat">{{ $message }}</p> @enderror
                 </div>
 
 
                 {{-- 2. Barang di ruangan itu (diisi JavaScript), ada pilihan "Lainnya" --}}
-                <div class="form-group">
+                <div>
+                    <label for="id_barang" class="label">Barang yang rusak <span class="text-red-600">*</span></label>
 
-                    <label for="id_barang">
-                        Barang yang rusak <span>*</span>
-                    </label>
-
-                    <select id="id_barang" name="id_barang" required disabled>
+                    <select id="id_barang" name="id_barang" class="isian" required disabled>
                         <option value="">Pilih ruangan dulu</option>
                     </select>
 
-                    <small id="infoKategori">
-                        Pilih "Lainnya" bila barangnya tidak ada di daftar.
-                    </small>
+                    <p id="infoKategori" class="bantuan">Pilih "Lainnya" bila barangnya tidak ada di daftar.</p>
 
-                    @error('id_barang')
-                        <small class="form-error">{{ $message }}</small>
-                    @enderror
-
+                    @error('id_barang') <p class="galat">{{ $message }}</p> @enderror
                 </div>
 
 
                 {{-- 3. Kategori: hanya muncul bila barangnya "Lainnya" --}}
-                <div class="form-group" id="grupKategori" hidden>
+                <div id="grupKategori" hidden>
+                    <label for="id_kategori" class="label">Kategori <span class="text-red-600">*</span></label>
 
-                    <label for="id_kategori">
-                        Kategori <span>*</span>
-                    </label>
-
-                    <select id="id_kategori" name="id_kategori" disabled>
+                    <select id="id_kategori" name="id_kategori" class="isian" disabled>
                         <option value="">Pilih kategori</option>
 
                         @foreach ($kategori as $item)
@@ -120,86 +68,50 @@
                         @endforeach
                     </select>
 
-                    @error('id_kategori')
-                        <small class="form-error">{{ $message }}</small>
-                    @enderror
-
+                    @error('id_kategori') <p class="galat">{{ $message }}</p> @enderror
                 </div>
 
 
                 {{-- 4. Deskripsi --}}
-                <div class="form-group">
+                <div>
+                    <label for="deskripsi" class="label">Deskripsi kerusakan <span class="text-red-600">*</span></label>
 
-                    <label for="deskripsi">
-                        Deskripsi Kerusakan <span>*</span>
-                    </label>
-
-                    <textarea id="deskripsi" name="deskripsi" maxlength="1000" required
+                    <textarea id="deskripsi" name="deskripsi" rows="5" maxlength="1000" class="isian" required
                         placeholder="Contoh: AC tidak dingin dan meneteskan air sejak pagi.">{{ old('deskripsi') }}</textarea>
 
-                    <div class="description-footer">
-
-                        <small>
-                            Jelaskan kondisi kerusakan dan sejak kapan terjadi.
-                        </small>
-
-                        <span id="counter">
-                            0/1000
-                        </span>
-
+                    <div class="flex justify-between gap-3">
+                        <p class="bantuan">Jelaskan kondisi kerusakan dan sejak kapan terjadi.</p>
+                        <p id="counter" class="bantuan shrink-0">0/1000</p>
                     </div>
 
-                    @error('deskripsi')
-                        <small class="form-error">{{ $message }}</small>
-                    @enderror
-
+                    @error('deskripsi') <p class="galat">{{ $message }}</p> @enderror
                 </div>
 
 
                 {{-- 5. Foto kerusakan --}}
-                <div class="form-group">
+                <div>
+                    <label for="foto" class="label">Foto kerusakan <span class="text-red-600">*</span></label>
 
-                    <label for="foto">
-                        Foto Kerusakan <span>*</span>
-                    </label>
+                    <input type="file" id="foto" name="foto" accept="image/jpeg,image/png" required
+                        class="isian p-1.5 file:mr-3 file:rounded-md file:border-0 file:bg-navy-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-navy-800">
 
-                    <small class="form-help">
-                        JPG atau PNG, maksimal 5 MB.
-                    </small>
+                    <p class="bantuan">JPG atau PNG, maksimal 5 MB.</p>
 
-                    <div class="photo-upload">
-
-                        <input type="file" id="foto" name="foto" accept="image/jpeg,image/png" required>
-
-                        <div id="fotoPreview" class="foto-preview">
-                            <span>Belum ada foto dipilih</span>
-                        </div>
-
+                    <div id="fotoPreview" class="mt-3 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-sm text-slate-500">
+                        <span>Belum ada foto dipilih</span>
                     </div>
 
-                    @error('foto')
-                        <small class="form-error">{{ $message }}</small>
-                    @enderror
-
+                    @error('foto') <p class="galat">{{ $message }}</p> @enderror
                 </div>
 
+            </div>
 
-                <div class="form-actions">
+            <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-4">
+                <a href="{{ route('pelapor.laporan-saya') }}" class="tombol tombol-garis">Batal</a>
 
-                    <a href="{{ route('pelapor.laporan-saya') }}" class="btn-cancel">
-                        Batal
-                    </a>
-
-                    <button type="submit" class="btn-submit">
-                        ➤ &nbsp; Kirim Laporan
-                    </button>
-
-                </div>
-
-            </form>
-
-        </section>
-
+                <button type="submit" class="tombol tombol-utama">Kirim Laporan</button>
+            </div>
+        </form>
     </div>
 
     @push('scripts')
@@ -301,9 +213,11 @@
                 const gambar = document.createElement('img');
                 gambar.src = URL.createObjectURL(file);
                 gambar.alt = 'Pratinjau foto kerusakan';
+                gambar.className = 'mx-auto max-h-64 rounded-md';
 
                 const nama = document.createElement('p');
                 nama.textContent = file.name;
+                nama.className = 'mt-2 truncate text-xs text-slate-500';
 
                 fotoPreview.replaceChildren(gambar, nama);
             });

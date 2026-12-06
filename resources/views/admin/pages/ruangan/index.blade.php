@@ -1,52 +1,25 @@
-@extends('admin.layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Data Ruangan')
+@section('deskripsi', 'Ruangan di sini muncul di dropdown form lapor. Gedung diambil dari data awal. Ruangan yang sudah punya laporan tidak bisa dihapus.')
 
 @section('content')
 
-    @push('styles')
-        {{-- Pakai gaya tabel yang sama dengan halaman Daftar Laporan --}}
-        @vite('resources/css/admin/laporan.css')
-    @endpush
-
-    <div class="admin-page">
-
-        <div class="page-header">
+    {{-- Form tambah ruangan --}}
+    <div class="kartu">
+        <div class="kartu-kepala">
             <div>
-                <div class="breadcrumb">
-                    Admin
-                </div>
-
-                <h1>Data Ruangan</h1>
-
-                <p>
-                    Ruangan di sini muncul di dropdown form lapor. Gedung diambil dari data awal.
-                    Ruangan yang sudah punya laporan tidak bisa dihapus.
-                </p>
-            </div>
-
-            <div class="page-badge">
-                <span>🚪</span>
-                {{ $ruangan->count() }}
+                <h2 class="kartu-judul">Tambah ruangan</h2>
+                <p class="kartu-sub">Kode ruangan harus unik, mis. A-202.</p>
             </div>
         </div>
 
+        <form method="POST" action="{{ route('admin.ruangan.store') }}" class="kartu-isi grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.5fr_0.7fr_auto]">
+            @csrf
 
-        @if (session('success'))
-            <div class="flash flash-success">{{ session('success') }}</div>
-        @endif
-
-        @if (session('error'))
-            <div class="flash flash-error">{{ session('error') }}</div>
-        @endif
-
-
-        {{-- Form tambah ruangan --}}
-        <div class="form-card">
-            <form class="inline-form" method="POST" action="{{ route('admin.ruangan.store') }}">
-                @csrf
-
-                <select name="id_gedung" required>
+            <div>
+                <label for="id_gedung" class="label">Gedung</label>
+                <select id="id_gedung" name="id_gedung" class="isian" required>
                     <option value="">Pilih gedung</option>
                     @foreach ($gedung as $g)
                         <option value="{{ $g->id_gedung }}" @selected(old('id_gedung') == $g->id_gedung)>
@@ -54,87 +27,104 @@
                         </option>
                     @endforeach
                 </select>
+                @error('id_gedung') <p class="galat">{{ $message }}</p> @enderror
+            </div>
 
-                <input type="text" name="kode_ruangan" value="{{ old('kode_ruangan') }}" placeholder="Kode, mis. A-202" maxlength="20" required>
+            <div>
+                <label for="kode_ruangan" class="label">Kode ruangan</label>
+                <input type="text" id="kode_ruangan" name="kode_ruangan" value="{{ old('kode_ruangan') }}" placeholder="A-202" maxlength="20" class="isian" required>
+                @error('kode_ruangan') <p class="galat">{{ $message }}</p> @enderror
+            </div>
 
-                <input type="text" name="nama_ruangan" value="{{ old('nama_ruangan') }}" placeholder="Nama, mis. Ruang Kuliah" maxlength="100" required>
+            <div>
+                <label for="nama_ruangan" class="label">Nama ruangan</label>
+                <input type="text" id="nama_ruangan" name="nama_ruangan" value="{{ old('nama_ruangan') }}" placeholder="Ruang Kuliah" maxlength="100" class="isian" required>
+                @error('nama_ruangan') <p class="galat">{{ $message }}</p> @enderror
+            </div>
 
-                <input type="number" name="lantai" value="{{ old('lantai') }}" placeholder="Lantai" min="1" max="20" required>
+            <div>
+                <label for="lantai" class="label">Lantai</label>
+                <input type="number" id="lantai" name="lantai" value="{{ old('lantai') }}" placeholder="2" min="1" max="20" class="isian" required>
+                @error('lantai') <p class="galat">{{ $message }}</p> @enderror
+            </div>
 
-                <button type="submit">Tambah Ruangan</button>
-            </form>
+            <div class="sm:col-span-2 lg:col-span-1 lg:pt-6.5">
+                <button type="submit" class="tombol tombol-utama w-full">
+                    <x-ikon nama="plus" class="size-4" />
+                    Tambah
+                </button>
+            </div>
+        </form>
+    </div>
 
-            @if ($errors->any())
-                <div class="field-error">
-                    @foreach ($errors->all() as $pesan)
-                        <div>{{ $pesan }}</div>
-                    @endforeach
-                </div>
-            @endif
+
+    {{-- Daftar ruangan --}}
+    <div class="kartu mt-6">
+        <div class="kartu-kepala">
+            <div>
+                <h2 class="kartu-judul">Daftar ruangan</h2>
+                <p class="kartu-sub">{{ $ruangan->count() }} ruangan terdaftar</p>
+            </div>
         </div>
 
-
-        <div class="report-table-wrapper">
-
-            <table class="report-table">
-
-                <thead>
-                    <tr>
-                        <th>NO.</th>
-                        <th>KODE</th>
-                        <th>NAMA RUANGAN</th>
-                        <th>GEDUNG</th>
-                        <th>LANTAI</th>
-                        <th>BARANG</th>
-                        <th>LAPORAN</th>
-                        <th>AKSI</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @forelse ($ruangan as $index => $item)
+        @if ($ruangan->isEmpty())
+            <x-kosong judul="Belum ada ruangan" pesan="Tambahkan ruangan lewat form di atas." />
+        @else
+            <div class="overflow-x-auto">
+                <table class="tabel">
+                    <thead>
                         <tr>
-                            <td>{{ $index + 1 }}</td>
-
-                            <td><strong>{{ $item->kode_ruangan }}</strong></td>
-
-                            <td>{{ $item->nama_ruangan }}</td>
-
-                            <td>{{ $item->gedung->nama_gedung }}</td>
-
-                            <td>{{ $item->lantai }}</td>
-
-                            <td>
-                                <a href="{{ route('admin.barang.index', ['ruangan' => $item->id_ruangan]) }}">{{ $item->barang_count }}</a>
-                            </td>
-
-                            <td>{{ $item->laporan_count }}</td>
-
-                            <td>
-                                @if ($item->laporan_count > 0)
-                                    <span class="status-badge status-unknown">Dipakai</span>
-                                @else
-                                    <form class="inline-form" method="POST" action="{{ route('admin.ruangan.destroy', $item->id_ruangan) }}"
-                                        onsubmit="return confirm(@js("Hapus ruangan {$item->kode_ruangan} beserta {$item->barang_count} barangnya?"))">
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit" class="btn-hapus">Hapus</button>
-                                    </form>
-                                @endif
-                            </td>
+                            <th>No.</th>
+                            <th>Kode</th>
+                            <th>Nama ruangan</th>
+                            <th>Gedung</th>
+                            <th>Lantai</th>
+                            <th>Barang</th>
+                            <th>Laporan</th>
+                            <th>Tindakan</th>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8">Belum ada ruangan.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
+                    </thead>
 
-            </table>
+                    <tbody>
+                        @foreach ($ruangan as $item)
+                            <tr>
+                                <td>{{ $loop->iteration }}</td>
 
-        </div>
+                                <td class="font-medium text-slate-900">{{ $item->kode_ruangan }}</td>
 
+                                <td>{{ $item->nama_ruangan }}</td>
+
+                                <td>{{ $item->gedung->nama_gedung }}</td>
+
+                                <td>{{ $item->lantai }}</td>
+
+                                <td>
+                                    <a href="{{ route('admin.barang.index', ['ruangan' => $item->id_ruangan]) }}" class="font-semibold text-navy-700 hover:underline">
+                                        {{ $item->barang_count }} barang
+                                    </a>
+                                </td>
+
+                                <td>{{ $item->laporan_count }}</td>
+
+                                <td>
+                                    @if ($item->laporan_count > 0)
+                                        <span class="badge badge-abu">Dipakai</span>
+                                    @else
+                                        <form method="POST" action="{{ route('admin.ruangan.destroy', $item->id_ruangan) }}"
+                                            onsubmit="return confirm(@js("Hapus ruangan {$item->kode_ruangan} beserta {$item->barang_count} barangnya?"))">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit" class="tombol tombol-kecil border border-red-200 bg-white text-red-700 hover:bg-red-50">Hapus</button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
     </div>
 
 @endsection

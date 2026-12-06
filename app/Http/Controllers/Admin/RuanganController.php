@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Gedung;
 use App\Models\Ruangan;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class RuanganController extends Controller
 {
@@ -19,7 +18,6 @@ class RuanganController extends Controller
             ->get();
 
         return view('admin.pages.ruangan.index', [
-            'user' => Auth::user(), // dipakai header admin
             'ruangan' => $ruangan,
             'gedung' => Gedung::orderBy('nama_gedung')->get(),
         ]);

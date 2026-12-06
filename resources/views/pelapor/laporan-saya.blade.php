@@ -1,132 +1,54 @@
-@extends('pelapor.layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Laporan Saya')
+@section('deskripsi', 'Lihat dan pantau laporan yang telah Anda kirim.')
 
-@push('styles')
-    @vite('resources/css/pelapor/laporan-saya.css')
-@endpush
+@section('aksi')
+    <a href="{{ route('pelapor.form-laporan') }}" class="tombol tombol-utama">
+        <x-ikon nama="plus" class="size-4" />
+        Buat Laporan
+    </a>
+@endsection
 
 @section('content')
 
-    <main class="laporan-container">
-
-        <!-- Header -->
-        <section class="laporan-header">
-
-            <h1>Laporan Saya</h1>
-
-            <p>
-                Lihat dan pantau laporan yang telah Anda kirim.
-            </p>
-
-            <div class="laporan-count">
-                <span>▣</span>
-                <strong>{{ $laporan->count() }}</strong>
-                <span>Laporan</span>
+    <div class="kartu">
+        <div class="kartu-kepala">
+            <div>
+                <h2 class="kartu-judul">Riwayat laporan</h2>
+                <p class="kartu-sub">{{ $laporan->count() }} laporan</p>
             </div>
-
-            <a href="{{ route('pelapor.form-laporan') }}" class="btn-detail btn-lapor">
-                + Buat Laporan
-            </a>
-
-        </section>
-
-        @if (session('success'))
-            <div class="flash-sukses">{{ session('success') }}</div>
-        @endif
-
-
-        <!-- Status Legend -->
-        <div class="status-legend">
-
-            <span>
-                <i class="dot waiting"></i>
-                Menunggu
-            </span>
-
-            <span>
-                <i class="dot processing"></i>
-                Sedang Diproses
-            </span>
-
-            <span>
-                <i class="dot completed"></i>
-                Selesai
-            </span>
-
         </div>
 
+        @if ($laporan->isEmpty())
+            <x-kosong judul="Belum ada laporan" pesan="Laporan yang Anda kirim akan muncul di sini.">
+                <a href="{{ route('pelapor.form-laporan') }}" class="tombol tombol-utama mt-4">Buat laporan pertama</a>
+            </x-kosong>
+        @else
+            <div class="divide-y divide-slate-100">
+                @foreach ($laporan as $item)
+                    <div class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="min-w-0">
+                            <p class="text-xs font-medium text-slate-500">{{ $item->nomor_tiket }}</p>
 
-        <!-- Daftar Laporan -->
-        <section class="laporan-list">
+                            <p class="mt-0.5 font-semibold text-slate-900">
+                                {{ $item->barang->nama_lengkap ?? 'Lainnya' }} · {{ $item->ruangan->kode_ruangan }}
+                            </p>
 
-
-            <!-- Laporan 1 -->
-            @forelse ($laporan as $index => $item)
-                <article class="laporan-card processing-card">
-
-                    <div class="laporan-number">
-                        {{ $index + 1 }}
-                    </div>
-
-
-                    <div class="laporan-info">
-
-                        <h2>
-                            {{ $item->barang->nama_lengkap ?? 'Lainnya' }} · {{ $item->ruangan->kode_ruangan }}
-                        </h2>
-
-                        <div class="laporan-meta">
-
-                            <span class="kategori">
-                                {{ $item->kategori->nama_kategori }}
-                            </span>
-
-                            <span>
-                                {{ $item->nomor_tiket }}
-                            </span>
-
-                            <span>
-                                {{ $item->created_at->translatedFormat('j M Y, H:i') }}
-                            </span>
-
+                            <p class="mt-1 text-sm text-slate-500">
+                                {{ $item->kategori->nama_kategori }} · {{ $item->created_at->translatedFormat('j M Y, H:i') }}
+                            </p>
                         </div>
 
+                        <div class="flex items-center gap-3">
+                            <x-status :id="$item->id_status" :nama="$item->statusLaporan->nama_status" />
+
+                            <a href="{{ route('pelapor.detail-laporan', $item->id_laporan) }}" class="tombol tombol-garis tombol-kecil">Lihat detail</a>
+                        </div>
                     </div>
-
-
-                    <div class="laporan-action">
-                        @php
-                            $statusKey = match ($item->id_status) {
-                                1 => 'waiting',
-                                2 => 'postponed',
-                                3 => 'rejected',
-                                4 => 'accepted',
-                                5 => 'processing',
-                                6 => 'completed',
-                                default => 'unknown',
-                            };
-                        @endphp
-
-                        <td>
-                            <span class="status-pill status-{{ $statusKey }}">
-                                ● {{ $item->statusLaporan->nama_status }}
-                            </span>
-                        </td>
-
-                        <a href="{{ route('pelapor.detail-laporan', $item->id_laporan) }}" class="btn-detail">
-                            Lihat Detail
-                        </a>
-
-                    </div>
-
-                </article>
-            @empty
-            @endforelse
-
-
-        </section>
-
-    </main>
+                @endforeach
+            </div>
+        @endif
+    </div>
 
 @endsection

@@ -13,7 +13,6 @@ class NotifikasiController extends Controller
         $user = Auth::user();
 
         return view('notifikasi.index', [
-            'user' => $user, // dipakai header admin
             'notifikasi' => $user->notifications()->take(50)->get(),
             'jumlahBelumDibaca' => $user->unreadNotifications()->count(),
         ]);
