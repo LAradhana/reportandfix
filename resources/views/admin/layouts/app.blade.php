@@ -8,7 +8,7 @@
         @yield('title', 'Dashboard Admin') - LAPORINFRA
     </title>
 
-    @vite('resources/css/admin/app.css')
+    @vite(['resources/css/admin/app.css', 'resources/css/lonceng.css'])
 
     @stack('styles')
 </head>

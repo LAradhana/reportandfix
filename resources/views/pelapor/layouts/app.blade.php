@@ -15,6 +15,7 @@
         'resources/css/pelapor/app.css',
         'resources/css/pelapor/navbar.css',
         'resources/css/pelapor/footer.css',
+        'resources/css/lonceng.css',
     ])
 
     @stack('styles')

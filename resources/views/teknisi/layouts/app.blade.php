@@ -13,7 +13,8 @@
         'resources/css/teknisi/app.css',
         'resources/css/teknisi/sidebar.css',
         'resources/css/teknisi/topbar.css',
-        'resources/css/teknisi/footer.css'
+        'resources/css/teknisi/footer.css',
+        'resources/css/lonceng.css',
     ])
 
     @stack('styles')
