@@ -6,7 +6,7 @@
     <div class="topbar-title">
 
         <h1>
-            Dashboard OPD
+            Teknisi
         </h1>
 
         <p>

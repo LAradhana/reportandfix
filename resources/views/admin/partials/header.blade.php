@@ -10,7 +10,7 @@
         <p class="header-description">
             @yield(
                 'page-description',
-                'Kelola data dan pantau sistem pelaporan LAPORINFRA.'
+                'Kelola dan pantau laporan kerusakan fasilitas kampus.'
             )
         </p>
 

@@ -13,7 +13,7 @@
             </div>
 
             <div class="sidebar-logo-text">
-                LAPOR<span>INFRA</span>
+                REPORT<span>&amp;FIX</span>
             </div>
 
         </a>

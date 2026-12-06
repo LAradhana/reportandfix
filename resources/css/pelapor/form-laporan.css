@@ -256,14 +256,6 @@ form {
 ========================= */
 
 @media (max-width: 768px) {
-    .navbar {
-        padding: 0 20px;
-    }
-
-    .navbar-menu {
-        display: none;
-    }
-
     .form-container {
         padding: 30px 16px 50px;
     }

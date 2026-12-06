@@ -2,7 +2,7 @@
 
     <span>
         © {{ date('Y') }}
-        LAPORINFRA — Sistem Pengaduan Infrastruktur Publik
+        Report &amp; Fix — Helpdesk Fasilitas Kampus
     </span>
 
     <span>
