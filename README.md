@@ -43,7 +43,7 @@ Setiap perubahan status wajib tercatat di tabel riwayat (status, catatan, diubah
 - Pendukung: registrasi mandiri (menjadi pelapor) dan halaman Data Akun untuk admin (daftar akun, ubah peran).
 
 ## Fitur tambahan
-- Data barang: admin mendaftarkan barang per ruangan dengan kategori dan nomor urut (mis. Meja 1 s.d. Meja 30). Banyak barang bisa ditambah sekaligus: nama + jumlah, nomor urut otomatis melanjutkan nomor terakhir; nomor barang yang ditandai dihapus tidak dipakai ulang. Kategori barang sama dengan kategori laporan, termasuk "Lainnya" untuk barang yang tidak masuk kategori lain. Admin bisa menandai barang dihapus.
+- Data barang: admin mendaftarkan barang per ruangan dengan kategori dan nomor urut (mis. Meja 1 s.d. Meja 30). Banyak barang bisa ditambah sekaligus: nama + jumlah, nomor urut otomatis melanjutkan nomor terakhir; nomor barang yang ditandai dihapus tidak dipakai ulang. Kategori barang sama dengan kategori laporan, termasuk "Lainnya" untuk barang yang tidak masuk kategori lain. Admin bisa menandai barang dihapus, kecuali barang yang masih punya laporan aktif (Dilaporkan/Ditugaskan/Diproses).
 - Notifikasi lonceng (dalam aplikasi, semua peran): ikon lonceng, jumlah belum dibaca, daftar notifikasi.
 - Teknisi: dashboard ringkas dan riwayat laporan (Selesai/Tidak Selesai).
 - Admin: tindak lanjut laporan Tidak Selesai (tandai barang dihapus jika memungkinkan).
