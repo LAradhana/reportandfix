@@ -59,10 +59,10 @@ Route::middleware('auth')->group(function () {
 
 //[PELAPOR]
 Route::middleware(['auth', 'role:pelapor'])->group(function () {
-    Route::get('/pelapor/form-laporan', [PelaporLaporanController::class, 'create'])
+    Route::get('/lapor', [PelaporLaporanController::class, 'create'])
         ->name('pelapor.form-laporan');
 
-    Route::Post('/pelapor/form-laporan', [PelaporLaporanController::class, 'store'])
+    Route::post('/lapor', [PelaporLaporanController::class, 'store'])
         ->name('pelapor.form-laporan.store');
 
     Route::get('/pelapor/detail-laporan/{id_laporan}', [PelaporLaporanController::class, 'detailLaporan'])->name('pelapor.detail-laporan');

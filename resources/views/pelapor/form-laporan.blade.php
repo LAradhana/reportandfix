@@ -4,26 +4,14 @@
 
 @push('styles')
     @vite('resources/css/pelapor/form-laporan.css')
-
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 @endpush
 
 @section('content')
-    @if ($errors->any())
-        <div>
-            <strong>Ada error:</strong>
 
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
     <div class="form-container">
 
         <a href="{{ route('pelapor.laporan-saya') }}" class="back-link">
-            ← Kembali ke Dashboard
+            ← Kembali ke Laporan Saya
         </a>
 
         <section class="page-header">
@@ -33,9 +21,7 @@
             </h1>
 
             <p>
-                Sampaikan masalah infrastruktur yang Anda temukan
-                di lingkungan Anda.<br>
-                Laporan akan diteruskan ke instansi terkait.
+                Laporkan fasilitas kampus yang rusak. Pilih ruangan, lalu barang yang rusak di ruangan itu.
             </p>
 
         </section>
@@ -52,7 +38,7 @@
                 <div>
 
                     <h2>
-                        Formulir Pengaduan
+                        Formulir Laporan
                     </h2>
 
                     <p>
@@ -64,129 +50,97 @@
             </div>
 
 
-            <form method="POST" action="{{ route('pelapor.form-laporan') }}" enctype="multipart/form-data">
+            <form method="POST" action="{{ route('pelapor.form-laporan.store') }}" enctype="multipart/form-data">
                 @csrf
+
+                {{-- 1. Ruangan --}}
                 <div class="form-group">
 
-                    <label for="judul">
-                        Judul Laporan <span>*</span>
+                    <label for="id_ruangan">
+                        Ruangan <span>*</span>
                     </label>
 
-                    <input type="text" id="judul" name="nama_laporan"
-                        placeholder="Contoh: Jalan berlubang di Jalan Merdeka" value="{{ old('nama_laporan') }}">
+                    <select id="id_ruangan" name="id_ruangan" required>
+                        <option value="">Pilih ruangan</option>
 
-                    <small>
-                        Tuliskan judul yang singkat dan menggambarkan masalah.
-                    </small>
+                        @foreach ($ruangan->groupBy(fn ($r) => $r->gedung->nama_gedung) as $namaGedung => $daftarRuangan)
+                            <optgroup label="{{ $namaGedung }}">
+                                @foreach ($daftarRuangan as $r)
+                                    <option value="{{ $r->id_ruangan }}" @selected(old('id_ruangan') == $r->id_ruangan)>
+                                        {{ $r->kode_ruangan }} - {{ $r->nama_ruangan }}
+                                    </option>
+                                @endforeach
+                            </optgroup>
+                        @endforeach
+                    </select>
+
+                    @error('id_ruangan')
+                        <small class="form-error">{{ $message }}</small>
+                    @enderror
 
                 </div>
 
 
+                {{-- 2. Barang di ruangan itu (diisi JavaScript), ada pilihan "Lainnya" --}}
                 <div class="form-group">
 
-                    <label for="kategori">
+                    <label for="id_barang">
+                        Barang yang rusak <span>*</span>
+                    </label>
+
+                    <select id="id_barang" name="id_barang" required disabled>
+                        <option value="">Pilih ruangan dulu</option>
+                    </select>
+
+                    <small id="infoKategori">
+                        Pilih "Lainnya" bila barangnya tidak ada di daftar.
+                    </small>
+
+                    @error('id_barang')
+                        <small class="form-error">{{ $message }}</small>
+                    @enderror
+
+                </div>
+
+
+                {{-- 3. Kategori: hanya muncul bila barangnya "Lainnya" --}}
+                <div class="form-group" id="grupKategori" hidden>
+
+                    <label for="id_kategori">
                         Kategori <span>*</span>
                     </label>
 
-                    <select id="kategori" name="id_kategori">
-
-                        <option value="">
-                            Pilih kategori
-                        </option>
+                    <select id="id_kategori" name="id_kategori" disabled>
+                        <option value="">Pilih kategori</option>
 
                         @foreach ($kategori as $item)
-                            <option value="{{ $item->id_kategori }}">
-                                @selected(old('id_kategori') == $item->id_kategori)
+                            <option value="{{ $item->id_kategori }}" @selected(old('id_kategori') == $item->id_kategori)>
                                 {{ $item->nama_kategori }}
                             </option>
                         @endforeach
-
                     </select>
 
-                    <small>
-                        Pilih kategori yang paling sesuai dengan jenis kerusakan.
-                    </small>
+                    @error('id_kategori')
+                        <small class="form-error">{{ $message }}</small>
+                    @enderror
 
                 </div>
 
 
-                <div class="form-group">
-
-                    <label for="lokasi">
-                        Lokasi Infrastruktur <span>*</span>
-                    </label>
-
-                    <div class="lokasi-search">
-                        <input type="text" id="lokasi" name="lokasi" placeholder="Masukkan alamat atau nama jalan..."
-                            value="{{ old('lokasi') }}">
-
-                        <button type="button" id="btnCariLokasi">
-                            Cari
-                        </button>
-                    </div>
-
-                    <small id="lokasiInfo">
-                        Contoh: Jl. Merdeka No. 12, Payakumbuh
-                    </small>
-
-                </div>
-
-                <div class="form-group">
-
-                    <label>
-                        Titik Lokasi <span>*</span>
-                    </label>
-
-                    <div id="map" style="height: 350px; border-radius: 10px;"></div>
-
-                    <small>
-                        Klik pada peta untuk menentukan lokasi kerusakan.
-                    </small>
-
-                    <input type="hidden" name="latitude" id="latitude">
-                    <input type="hidden" name="longitude" id="longitude">
-
-                </div>
-                <!-- Foto Infrastruktur -->
-                <div class="form-group">
-
-                    <label for="foto">
-                        Foto Infrastruktur <span>*</span>
-                    </label>
-
-                    <small class="form-help">
-                        Tambahkan foto sebagai bukti kondisi infrastruktur yang dilaporkan.
-                    </small>
-
-                    <div class="photo-upload">
-
-                        <label for="foto_lokasi">
-                            Foto Lokasi
-                        </label>
-
-                        <input type="file" id="foto_lokasi" name="foto_lokasi" accept="image/*">
-
-                        <div id="fotoPreview" class="foto-preview">
-                            <span>Belum ada foto dipilih</span>
-                        </div>
-
-                    </div>
-
-                </div>
-
+                {{-- 4. Deskripsi --}}
                 <div class="form-group">
 
                     <label for="deskripsi">
-                        Deskripsi Laporan <span>*</span>
+                        Deskripsi Kerusakan <span>*</span>
                     </label>
 
-                    <textarea id="deskripsi" name="deskripsi" maxlength="1000"
-                        placeholder="Jelaskan masalah infrastruktur yang Anda temukan secara singkat dan jelas...">{{ old('deskripsi') }}</textarea>
+                    <textarea id="deskripsi" name="deskripsi" maxlength="1000" required
+                        placeholder="Contoh: AC tidak dingin dan meneteskan air sejak pagi.">{{ old('deskripsi') }}</textarea>
 
                     <div class="description-footer">
 
                         <small>
-                            Cantumkan lokasi, kondisi, dan waktu kerusakan jika diketahui.
+                            Jelaskan kondisi kerusakan dan sejak kapan terjadi.
                         </small>
 
                         <span id="counter">
@@ -195,14 +149,46 @@
 
                     </div>
 
+                    @error('deskripsi')
+                        <small class="form-error">{{ $message }}</small>
+                    @enderror
+
+                </div>
+
+
+                {{-- 5. Foto kerusakan --}}
+                <div class="form-group">
+
+                    <label for="foto">
+                        Foto Kerusakan <span>*</span>
+                    </label>
+
+                    <small class="form-help">
+                        JPG atau PNG, maksimal 5 MB.
+                    </small>
+
+                    <div class="photo-upload">
+
+                        <input type="file" id="foto" name="foto" accept="image/jpeg,image/png" required>
+
+                        <div id="fotoPreview" class="foto-preview">
+                            <span>Belum ada foto dipilih</span>
+                        </div>
+
+                    </div>
+
+                    @error('foto')
+                        <small class="form-error">{{ $message }}</small>
+                    @enderror
+
                 </div>
 
 
                 <div class="form-actions">
 
-                    <button type="button" class="btn-cancel">
+                    <a href="{{ route('pelapor.laporan-saya') }}" class="btn-cancel">
                         Batal
-                    </button>
+                    </a>
 
                     <button type="submit" class="btn-submit">
                         ➤ &nbsp; Kirim Laporan
@@ -218,193 +204,108 @@
 
     @push('scripts')
         <script>
-            const fotoInput = document.getElementById('foto_lokasi');
+            // ===== Dropdown barang mengikuti ruangan =====
+            const barangPerRuangan = @json($barangPerRuangan);
+            const barangLama = @json(old('id_barang')); // pilihan sebelumnya bila form gagal divalidasi
+
+            const pilihRuangan = document.getElementById('id_ruangan');
+            const pilihBarang = document.getElementById('id_barang');
+            const grupKategori = document.getElementById('grupKategori');
+            const pilihKategori = document.getElementById('id_kategori');
+            const infoKategori = document.getElementById('infoKategori');
+
+            function isiBarang() {
+                const daftar = barangPerRuangan[pilihRuangan.value] || [];
+
+                pilihBarang.innerHTML = '';
+                pilihBarang.add(new Option(pilihRuangan.value ? 'Pilih barang' : 'Pilih ruangan dulu', ''));
+
+                daftar.forEach(function (barang) {
+                    const opsi = new Option(barang.nama, barang.id);
+                    opsi.dataset.kategori = barang.kategori;
+                    pilihBarang.add(opsi);
+                });
+
+                if (pilihRuangan.value) {
+                    pilihBarang.add(new Option('Lainnya (tidak ada di daftar)', 'lainnya'));
+                }
+
+                pilihBarang.disabled = !pilihRuangan.value;
+                aturKategori();
+            }
+
+            // Kategori ikut barang; dropdown kategori hanya muncul untuk "Lainnya"
+            function aturKategori() {
+                const opsi = pilihBarang.selectedOptions[0];
+                const lainnya = pilihBarang.value === 'lainnya';
+
+                grupKategori.hidden = !lainnya;
+                pilihKategori.disabled = !lainnya;
+                pilihKategori.required = lainnya;
+
+                if (opsi && opsi.dataset.kategori) {
+                    infoKategori.textContent = 'Kategori: ' + opsi.dataset.kategori + ' (otomatis mengikuti barang)';
+                } else if (lainnya) {
+                    infoKategori.textContent = 'Barang tidak terdaftar: pilih kategorinya di bawah, lalu sebutkan barangnya di deskripsi.';
+                } else {
+                    infoKategori.textContent = 'Pilih "Lainnya" bila barangnya tidak ada di daftar.';
+                }
+            }
+
+            pilihRuangan.addEventListener('change', isiBarang);
+            pilihBarang.addEventListener('change', aturKategori);
+
+            isiBarang();
+            if (barangLama) {
+                pilihBarang.value = barangLama;
+                aturKategori();
+            }
+
+
+            // ===== Penghitung karakter deskripsi =====
+            const deskripsi = document.getElementById('deskripsi');
+            const counter = document.getElementById('counter');
+
+            function hitungKarakter() {
+                counter.textContent = deskripsi.value.length + '/1000';
+            }
+
+            deskripsi.addEventListener('input', hitungKarakter);
+            hitungKarakter();
+
+
+            // ===== Pratinjau foto + cek ukuran =====
+            const fotoInput = document.getElementById('foto');
             const fotoPreview = document.getElementById('fotoPreview');
 
-            fotoInput.addEventListener('change', function() {
-
+            fotoInput.addEventListener('change', function () {
                 const file = this.files[0];
 
                 if (!file) {
-                    fotoPreview.innerHTML = `
-                <span>Belum ada foto dipilih</span>
-            `;
+                    fotoPreview.innerHTML = '<span>Belum ada foto dipilih</span>';
                     return;
                 }
 
-                if (!file.type.startsWith('image/')) {
-                    fotoPreview.innerHTML = `
-                <span>File yang dipilih bukan gambar.</span>
-            `;
-
+                if (!['image/jpeg', 'image/png'].includes(file.type)) {
+                    fotoPreview.innerHTML = '<span>Foto harus berformat JPG atau PNG.</span>';
                     this.value = '';
                     return;
                 }
 
-                const reader = new FileReader();
-
-                reader.onload = function(event) {
-
-                    fotoPreview.innerHTML = `
-                <img
-                    src="${event.target.result}"
-                    alt="Preview foto laporan"
-                >
-                <p>${file.name}</p>
-            `;
-
-                };
-
-                reader.readAsDataURL(file);
-            });
-        </script>
-
-        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-        <script>
-            const defaultLocation = [-0.2167, 100.6333];
-
-            const map = L.map('map').setView(defaultLocation, 14);
-
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; OpenStreetMap contributors'
-            }).addTo(map);
-
-            let marker;
-
-            function setLocation(latitude, longitude) {
-
-                const position = [latitude, longitude];
-
-                if (marker) {
-                    marker.setLatLng(position);
-                } else {
-                    marker = L.marker(position).addTo(map);
-                }
-
-                map.setView(position, 17);
-
-                document.getElementById('latitude').value = latitude;
-                document.getElementById('longitude').value = longitude;
-            }
-
-            // Ambil lokasi perangkat
-            if (navigator.geolocation) {
-
-                navigator.geolocation.getCurrentPosition(
-                    function(position) {
-
-                        const latitude = position.coords.latitude;
-                        const longitude = position.coords.longitude;
-
-                        setLocation(latitude, longitude);
-
-                    },
-                    function() {
-
-                        console.log('Lokasi pengguna tidak dapat diperoleh.');
-
-                    }
-                );
-
-            }
-
-            // Klik manual pada peta
-            map.on('click', function(e) {
-
-                setLocation(
-                    e.latlng.lat,
-                    e.latlng.lng
-                );
-
-            });
-
-            // =========================
-            // CARI LOKASI BERDASARKAN ALAMAT
-            // =========================
-
-            const lokasiInput = document.getElementById('lokasi');
-            const btnCariLokasi = document.getElementById('btnCariLokasi');
-            const lokasiInfo = document.getElementById('lokasiInfo');
-
-            function cariLokasi() {
-
-                const query = lokasiInput.value.trim();
-
-                if (!query) {
-                    lokasiInfo.textContent = 'Masukkan alamat atau nama jalan terlebih dahulu.';
+                if (file.size > 5 * 1024 * 1024) {
+                    fotoPreview.innerHTML = '<span>Ukuran foto lebih dari 5 MB.</span>';
+                    this.value = '';
                     return;
                 }
 
-                lokasiInfo.textContent = 'Sedang mencari lokasi...';
+                const gambar = document.createElement('img');
+                gambar.src = URL.createObjectURL(file);
+                gambar.alt = 'Pratinjau foto kerusakan';
 
-                const url =
-                    'https://nominatim.openstreetmap.org/search' +
-                    '?format=jsonv2' +
-                    '&q=' + encodeURIComponent(query + ', Payakumbuh, Indonesia') +
-                    '&limit=1';
+                const nama = document.createElement('p');
+                nama.textContent = file.name;
 
-                fetch(url, {
-                        headers: {
-                            'Accept': 'application/json'
-                        }
-                    })
-                    .then(response => {
-
-                        if (!response.ok) {
-                            throw new Error('Gagal menghubungi layanan pencarian lokasi.');
-                        }
-
-                        return response.json();
-
-                    })
-                    .then(data => {
-
-                        if (data.length === 0) {
-
-                            lokasiInfo.textContent =
-                                'Lokasi tidak ditemukan. Coba masukkan alamat yang lebih lengkap.';
-
-                            return;
-                        }
-
-                        const hasil = data[0];
-
-                        const latitude = parseFloat(hasil.lat);
-                        const longitude = parseFloat(hasil.lon);
-
-                        setLocation(latitude, longitude);
-
-                        lokasiInfo.textContent =
-                            'Lokasi ditemukan: ' + hasil.display_name;
-
-                    })
-                    .catch(error => {
-
-                        console.error(error);
-
-                        lokasiInfo.textContent =
-                            'Terjadi kesalahan saat mencari lokasi.';
-
-                    });
-            }
-
-            // Klik tombol Cari
-            btnCariLokasi.addEventListener('click', cariLokasi);
-
-            // Tekan Enter pada input lokasi
-            lokasiInput.addEventListener('keydown', function(event) {
-
-                if (event.key === 'Enter') {
-
-                    event.preventDefault();
-
-                    cariLokasi();
-
-                }
-
+                fotoPreview.replaceChildren(gambar, nama);
             });
         </script>
     @endpush
