@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Data Ruangan')
-@section('deskripsi', 'Ruangan di sini muncul di dropdown form lapor. Gedung diambil dari data awal. Ruangan yang sudah punya laporan tidak bisa dihapus.')
+@section('deskripsi', 'Ruangan di sini muncul di dropdown form lapor. Gedung ditambah atau dihapus langsung dari dropdown gedung. Ruangan yang sudah punya laporan dan gedung yang masih punya ruangan tidak bisa dihapus.')
 
 @section('content')
 
@@ -17,18 +17,17 @@
         <form method="POST" action="{{ route('admin.ruangan.store') }}" class="kartu-isi grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.5fr_0.7fr_auto]">
             @csrf
 
-            <div>
-                <label for="id_gedung" class="label">Gedung</label>
-                <select id="id_gedung" name="id_gedung" class="isian" required>
-                    <option value="">Pilih gedung</option>
-                    @foreach ($gedung as $g)
-                        <option value="{{ $g->id_gedung }}" @selected(old('id_gedung') == $g->id_gedung)>
-                            {{ $g->kode_gedung }} - {{ $g->nama_gedung }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('id_gedung') <p class="galat">{{ $message }}</p> @enderror
-            </div>
+            {{-- Gedung bisa ditambah (+) atau dihapus (−) langsung dari dropdown ini --}}
+            <x-pilihan-kelola
+                name="id_gedung"
+                label="Gedung"
+                :pilihan="$gedung->pluck('nama_gedung', 'id_gedung')->all()"
+                :terpilih="old('id_gedung')"
+                :url-tambah="route('admin.gedung.store')"
+                :url-hapus="route('admin.gedung.destroy', '__ID__')"
+                kosong="Pilih gedung"
+                placeholder-baru="Nama gedung baru"
+            />
 
             <div>
                 <label for="kode_ruangan" class="label">Kode ruangan</label>

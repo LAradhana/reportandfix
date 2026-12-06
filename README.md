@@ -13,7 +13,7 @@ Jadwal mingguan/sprint di `docs/keputusan-project.md` adalah jadwal proposal, bu
 
 ## Peran (tiga saja)
 - `pelapor`: mahasiswa/dosen/staf. Membuat laporan, melihat riwayat laporan beserta status, alasan penolakan, dan alasan tidak selesai, serta notifikasi lonceng. Tampilan untuk ponsel.
-- `admin`: staf Sarpras. Memeriksa laporan masuk secara manual, menolak, menetapkan prioritas, menugaskan teknisi, mengubah peran akun, mengelola ruangan dan barang, melihat statistik dan kinerja teknisi, serta notifikasi lonceng. Tampilan untuk desktop.
+- `admin`: staf Sarpras. Memeriksa laporan masuk secara manual, menolak, menetapkan prioritas, menugaskan teknisi, mengubah peran akun, mengelola gedung, ruangan, kategori, dan barang, melihat statistik dan kinerja teknisi, serta notifikasi lonceng. Tampilan untuk desktop.
 - `teknisi`: melihat dashboard, tugas miliknya, riwayat laporan, dan notifikasi lonceng; memulai perbaikan; mengunggah foto bukti atau menandai Tidak Selesai. Tampilan untuk ponsel.
 
 Akun dibuat lewat registrasi mandiri (nama, email, password; tanpa verifikasi email) dan selalu menjadi `pelapor`.
@@ -39,11 +39,11 @@ Setiap perubahan status wajib tercatat di tabel riwayat (status, catatan, diubah
 - FR-03: admin memeriksa laporan masuk (yang belum diteruskan) secara manual: daftar periksa, hasil pemeriksaan, catatan yang bisa ditampilkan ke pelapor. Lalu menolak dengan alasan (wajib, dibaca pelapor), atau memilih prioritas (rendah/sedang/tinggi) + teknisi yang masih punya slot → Ditugaskan.
 - FR-04: teknisi Mulai Perbaikan → Diproses; unggah foto bukti + catatan (foto wajib) → Selesai, atau tandai Tidak Selesai + alasan (wajib).
 - FR-05: pelapor melihat riwayat laporannya; tiap laporan bisa dibuka (dropdown) untuk melihat riwayat status, alasan penolakan, dan alasan tidak selesai (tanpa tombol konfirmasi).
-- Pendukung: admin menambah dan menghapus ruangan (gedung dari seeder; ruangan yang sudah punya laporan tidak bisa dihapus).
+- Pendukung: admin menambah dan menghapus ruangan (ruangan yang sudah punya laporan tidak bisa dihapus). Gedung ditambah dan dihapus langsung dari dropdown gedung di form ruangan (ikon + dan −); gedung yang masih punya ruangan tidak bisa dihapus.
 - Pendukung: registrasi mandiri (menjadi pelapor) dan halaman Data Akun untuk admin (daftar akun, ubah peran).
 
 ## Fitur tambahan
-- Data barang: admin mendaftarkan barang per ruangan dengan kategori dan nomor urut (mis. Meja 1 s.d. Meja 30). Banyak barang bisa ditambah sekaligus: nama + jumlah, nomor urut otomatis melanjutkan nomor terakhir; nomor barang yang ditandai dihapus tidak dipakai ulang. Kategori barang sama dengan kategori laporan, termasuk "Lainnya" untuk barang yang tidak masuk kategori lain. Admin bisa menandai barang dihapus, kecuali barang yang masih punya laporan aktif (Dilaporkan/Ditugaskan/Diproses).
+- Data barang: admin mendaftarkan barang per ruangan dengan kategori dan nomor urut (mis. Meja 1 s.d. Meja 30). Banyak barang bisa ditambah sekaligus: nama + jumlah, nomor urut otomatis melanjutkan nomor terakhir; nomor barang yang ditandai dihapus tidak dipakai ulang. Kategori barang sama dengan kategori laporan, termasuk "Lainnya" untuk barang yang tidak masuk kategori lain. Kategori ditambah dan dihapus langsung dari dropdown kategori di form barang (ikon + dan −); "Lainnya" dan kategori yang sudah dipakai barang atau laporan tidak bisa dihapus. Daftar barang bertingkat: pilih ruangan → kartu kategori → barang dikelompokkan per nama (mis. Meja · 30 unit), dibuka untuk melihat nomornya, bisa diurutkan dari nomor kecil atau besar. Admin bisa menandai barang dihapus, kecuali barang yang masih punya laporan aktif (Dilaporkan/Ditugaskan/Diproses).
 - Notifikasi lonceng (dalam aplikasi, semua peran): ikon lonceng, jumlah belum dibaca, daftar notifikasi.
 - Teknisi: dashboard ringkas dan riwayat laporan (Selesai/Tidak Selesai).
 - Admin: tindak lanjut laporan Tidak Selesai (tandai barang dihapus jika memungkinkan).
@@ -69,7 +69,7 @@ Notifikasi database bawaan Laravel.
 - Teknisi menandai Tidak Selesai → admin dan pelapor (hanya lonceng, tanpa email).
 
 ## Tabel (sesuai ERD proposal)
-users (role: pelapor/admin/teknisi), gedung, ruangan (kode_ruangan unik), barang (ruangan_id, kategori_id, nama_barang, nomor_urut, tanda dihapus), kategori (termasuk "Lainnya"),
+users (role: pelapor/admin/teknisi), gedung (nama_gedung unik), ruangan (kode_ruangan unik), barang (ruangan_id, kategori_id, nama_barang, nomor_urut, tanda dihapus), kategori (nama_kategori unik, termasuk "Lainnya"),
 laporan (nomor_tiket, ruangan_id, barang_id nullable = "Lainnya", kategori_id, pelapor_id, teknisi_id nullable, status, prioritas, alasan_penolakan, hasil pemeriksaan admin),
 foto_laporan (jenis: kerusakan/perbaikan, path_file), riwayat_status, notifications (bawaan Laravel).
 Status: Dilaporkan, Ditugaskan, Diproses, Selesai, Ditolak, Tidak Selesai.
