@@ -1,218 +1,72 @@
-@extends('admin.layouts.app')
+@extends('layouts.app')
 
-
-@section('title', 'Dashboard Admin')
-
-
-@section('page-title', 'Dashboard Admin')
-
-
-@section('page-description', 'Kelola dan pantau laporan kerusakan fasilitas kampus.')
-
-
-@push('styles')
-    @vite('resources/css/admin/dashboard.css')
-@endpush
-
+@section('title', 'Dashboard')
+@section('deskripsi', 'Ringkasan laporan kerusakan fasilitas kampus.')
 
 @section('content')
 
-    {{-- ==========================
-         RINGKASAN
-    =========================== --}}
+    {{-- Jumlah laporan per status --}}
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-7">
 
-    <section class="dashboard-section">
-
-        <h2>
-            Ringkasan
-        </h2>
-
-
-        <div class="summary-grid">
-
-            {{-- Total Akun --}}
-            <article class="summary-card">
-
-                <div class="summary-icon">
-                    ♙
-                </div>
-
-                <div>
-
-                    <strong>
-                        {{ $totalAkun }}
-                    </strong>
-
-                    <span>
-                        Total Akun
-                    </span>
-
-                </div>
-
-            </article>
-
-
-            {{-- Total Kategori --}}
-            <article class="summary-card">
-
-                <div class="summary-icon">
-                    ◇
-                </div>
-
-                <div>
-
-                    <strong>
-                        {{ $totalKategori }}
-                    </strong>
-
-                    <span>
-                        Total Kategori
-                    </span>
-
-                </div>
-
-            </article>
-
+        <div class="kartu kartu-isi col-span-2 lg:col-span-1">
+            <p class="text-sm font-medium text-slate-500">Total laporan</p>
+            <p class="mt-2 text-3xl font-bold text-navy-900">{{ $totalLaporan }}</p>
         </div>
 
-    </section>
+        @foreach ($status as $s)
+            <div class="kartu kartu-isi">
+                <x-status :id="$s->id_status" :nama="$s->nama_status" />
+                <p class="mt-3 text-3xl font-bold text-slate-900">{{ $jumlahPerStatus[$s->id_status] ?? 0 }}</p>
+            </div>
+        @endforeach
+
+    </div>
 
 
-    {{-- ==========================
-         LAPORAN TERBARU
-    =========================== --}}
-
-    <section class="reports-card">
-
-        <div class="card-header">
-
+    {{-- Laporan terbaru --}}
+    <div class="kartu mt-6">
+        <div class="kartu-kepala">
             <div>
-
-                <h2>
-                    Laporan Terbaru
-                </h2>
-
-                <h6>
-                    {{ $laporan->count() }} laporan terbaru
-                </h6>
-
-                <p>
-                    Daftar laporan terbaru yang dapat
-                    dilihat oleh administrator.
-                </p>
-
+                <h2 class="kartu-judul">Laporan terbaru</h2>
+                <p class="kartu-sub">Lima laporan yang terakhir masuk.</p>
             </div>
 
-
-            <span class="readonly-badge">
-                ◉ &nbsp; Hanya Baca
-            </span>
-
+            <a href="{{ route('admin.laporan.index') }}" class="tombol tombol-garis tombol-kecil">Semua laporan</a>
         </div>
 
-
-        <div class="table-wrap">
-
-            <table class="reports-table">
-
-                <thead>
-
-                    <tr>
-
-                        <th>
-                            Nama Laporan
-                        </th>
-
-                        <th>
-                            Kategori
-                        </th>
-
-                        <th>
-                            Lokasi
-                        </th>
-
-                        <th>
-                            Status
-                        </th>
-
-                        <th>
-                            Tanggal Laporan
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-
-                <tbody>
-
-                    @forelse($laporan as $item)
+        @if ($laporanTerbaru->isEmpty())
+            <x-kosong judul="Belum ada laporan" pesan="Laporan dari pelapor akan muncul di sini." />
+        @else
+            <div class="overflow-x-auto">
+                <table class="tabel">
+                    <thead>
                         <tr>
-
-                            <td>
-
-                                <strong>
-                                    {{ $item->nama_laporan }}
-                                </strong>
-
-                            </td>
-
-
-                            <td>
-
-                                <span class="category-tag">
-
-                                    {{ $item->kategori->nama_kategori }}
-
-                                </span>
-
-                            </td>
-
-
-                            <td>
-
-                                {{ $item->lokasi }}
-
-                            </td>
-
-
-                            <td>
-
-                                <span class="status-badge">
-
-                                    {{ $item->statusLaporan->nama_status }}
-
-                                </span>
-
-                            </td>
-
-
-                            <td>
-
-                                {{ $item->created_at }}
-
-                            </td>
-
+                            <th>No. Tiket</th>
+                            <th>Barang</th>
+                            <th>Pelapor</th>
+                            <th>Masuk</th>
+                            <th>Status</th>
+                            <th>Tindakan</th>
                         </tr>
+                    </thead>
 
-
-                    @empty
-
-                        <tr>
-
-                            <td colspan="5" class="empty-state">
-                                Belum ada laporan terbaru.
-                            </td>
-
-                        </tr>
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </section>
+                    <tbody>
+                        @foreach ($laporanTerbaru as $item)
+                            <tr>
+                                <td class="font-medium whitespace-nowrap text-slate-900">{{ $item->nomor_tiket }}</td>
+                                <td class="whitespace-nowrap">{{ $item->barang->nama_lengkap ?? 'Lainnya' }} · {{ $item->ruangan->kode_ruangan }}</td>
+                                <td class="whitespace-nowrap">{{ $item->user->nama_user }}</td>
+                                <td class="whitespace-nowrap">{{ $item->created_at->translatedFormat('j M Y, H:i') }}</td>
+                                <td><x-status :id="$item->id_status" :nama="$item->statusLaporan->nama_status" /></td>
+                                <td>
+                                    <a href="{{ route('admin.laporan.show', $item->id_laporan) }}" class="font-semibold text-navy-700 hover:underline">Lihat</a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
 
 @endsection

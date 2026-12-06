@@ -16,7 +16,6 @@ class AkunController extends Controller
         $akun = User::orderBy('role')->orderBy('nama_user')->get();
 
         return view('admin.pages.akun.index', [
-            'user' => Auth::user(), // dipakai header admin
             'akun' => $akun,
             'adminUtama' => config('app.admin_utama'),
         ]);

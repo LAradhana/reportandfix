@@ -3,7 +3,145 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* =========================
+   TEMA REPORT & FIX
+   Warna mengikuti halaman login: biru tua (navy) + oranye.
+========================= */
+
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-navy-50: #eef2f9;
+    --color-navy-100: #d9e2f1;
+    --color-navy-200: #b6c6e3;
+    --color-navy-600: #2f56a0;
+    --color-navy-700: #244889;
+    --color-navy-800: #1c3a75;
+    --color-navy-900: #12264a;
+
+    --color-aksen: #ff8700;
+}
+
+
+/* =========================
+   KOMPONEN YANG DIPAKAI BERULANG
+   (kartu, isian form, tombol, tabel, badge)
+========================= */
+
+@layer components {
+    /* Kartu putih berbingkai tipis */
+    .kartu {
+        @apply rounded-xl border border-slate-200 bg-white;
+    }
+
+    .kartu-kepala {
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4;
+    }
+
+    .kartu-judul {
+        @apply text-base font-semibold text-slate-900;
+    }
+
+    .kartu-sub {
+        @apply mt-0.5 text-sm text-slate-500;
+    }
+
+    .kartu-isi {
+        @apply p-5;
+    }
+
+    /* Isian form */
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-slate-700;
+    }
+
+    .isian {
+        @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-navy-600 focus:ring-2 focus:ring-navy-100 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400;
+    }
+
+    .bantuan {
+        @apply mt-1.5 text-xs text-slate-500;
+    }
+
+    .galat {
+        @apply mt-1.5 text-xs font-medium text-red-600;
+    }
+
+    /* Tombol: pakai "tombol" + salah satu warna */
+    .tombol {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .tombol-utama {
+        @apply bg-navy-800 text-white hover:bg-navy-700;
+    }
+
+    .tombol-garis {
+        @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+    }
+
+    .tombol-bahaya {
+        @apply bg-red-600 text-white hover:bg-red-700;
+    }
+
+    .tombol-kecil {
+        @apply px-3 py-1.5 text-xs;
+    }
+
+    /* Tabel: kepala abu-abu, baris bergaris tipis */
+    .tabel {
+        @apply w-full text-left text-sm;
+    }
+
+    .tabel th {
+        @apply bg-slate-50 px-4 py-3 font-semibold whitespace-nowrap text-slate-700;
+    }
+
+    /* satu baris per sel; tabel bergeser ke samping bila tidak muat (pakai whitespace-normal untuk teks panjang) */
+    .tabel td {
+        @apply border-t border-slate-100 px-4 py-3 align-middle whitespace-nowrap text-slate-700;
+    }
+
+    .tabel tbody tr:hover td {
+        @apply bg-slate-50/60;
+    }
+
+    /* Badge status: pakai "badge" + salah satu warna */
+    .badge {
+        @apply inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap;
+    }
+
+    .badge::before {
+        @apply size-1.5 rounded-full bg-current;
+        content: '';
+    }
+
+    .badge-abu {
+        @apply bg-slate-100 text-slate-600;
+    }
+
+    .badge-biru {
+        @apply bg-blue-50 text-blue-700;
+    }
+
+    .badge-kuning {
+        @apply bg-amber-50 text-amber-700;
+    }
+
+    .badge-hijau {
+        @apply bg-emerald-50 text-emerald-700;
+    }
+
+    .badge-merah {
+        @apply bg-red-50 text-red-700;
+    }
+
+    .badge-oranye {
+        @apply bg-orange-50 text-orange-700;
+    }
+
+    .badge-ungu {
+        @apply bg-violet-50 text-violet-700;
+    }
 }

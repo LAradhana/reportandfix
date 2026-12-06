@@ -7,7 +7,6 @@ use App\Models\Barang;
 use App\Models\Kategori;
 use App\Models\Ruangan;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class BarangController extends Controller
@@ -28,7 +27,6 @@ class BarangController extends Controller
             ->values();
 
         return view('admin.pages.barang.index', [
-            'user' => Auth::user(), // dipakai header admin
             'barang' => $barang,
             'ruangan' => Ruangan::orderBy('kode_ruangan')->get(),
             'kategori' => Kategori::orderBy('id_kategori')->get(),
