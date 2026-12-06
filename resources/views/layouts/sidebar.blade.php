@@ -1,11 +1,14 @@
 {{-- Sidebar: menu dikelompokkan, isinya sesuai peran ($user, $namaPeran, $jumlahBelumDibaca dari layout) --}}
 @php
-    // [label, nama route, pola alamat untuk menandai menu aktif, ikon]
+    // [label, nama route, pola alamat untuk menandai menu aktif, ikon, angka di kanan (opsional)]
     $menu = match ($user->role) {
         'admin' => [
             'Utama' => [
                 ['Dashboard', 'admin.dashboard', 'admin/dashboard', 'layout-dashboard'],
-                ['Laporan', 'admin.laporan.index', 'admin/laporan*', 'inbox'],
+                // jumlah laporan yang belum diteruskan (status Dilaporkan)
+                ['Laporan Masuk', 'admin.laporan.masuk', 'admin/laporan-masuk', 'clipboard-list',
+                    \App\Models\Laporan::where('id_status', 1)->count()],
+                ['Semua Laporan', 'admin.laporan.index', ['admin/laporan', 'admin/laporan/*'], 'inbox'],
             ],
             'Data Master' => [
                 ['Data Akun', 'admin.akun.index', 'admin/akun*', 'users'],
@@ -27,7 +30,7 @@
     };
 
     $menu['Pengaturan'] = [
-        ['Notifikasi', 'notifikasi.index', 'notifikasi*', 'bell'],
+        ['Notifikasi', 'notifikasi.index', 'notifikasi*', 'bell', $jumlahBelumDibaca],
     ];
 @endphp
 
@@ -45,8 +48,12 @@
                 <p class="px-3 text-[11px] font-semibold tracking-wider text-navy-200 uppercase">{{ $kelompok }}</p>
 
                 <div class="mt-2 space-y-1">
-                    @foreach ($daftar as [$label, $namaRoute, $pola, $ikon])
-                        @php $aktif = request()->is($pola); @endphp
+                    @foreach ($daftar as $item)
+                        @php
+                            [$label, $namaRoute, $pola, $ikon] = $item;
+                            $jumlah = $item[4] ?? 0;
+                            $aktif = request()->is(...(array) $pola);
+                        @endphp
 
                         <a href="{{ route($namaRoute) }}"
                             @class([
@@ -58,8 +65,8 @@
 
                             <span class="flex-1">{{ $label }}</span>
 
-                            @if ($namaRoute === 'notifikasi.index' && $jumlahBelumDibaca > 0)
-                                <span class="rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">{{ $jumlahBelumDibaca }}</span>
+                            @if ($jumlah > 0)
+                                <span class="rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">{{ $jumlah }}</span>
                             @endif
                         </a>
                     @endforeach

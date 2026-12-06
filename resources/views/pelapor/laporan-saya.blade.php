@@ -38,6 +38,11 @@
                             <p class="mt-1 text-sm text-slate-500">
                                 {{ $item->kategori->nama_kategori }} · {{ $item->created_at->translatedFormat('j M Y, H:i') }}
                             </p>
+
+                            {{-- catatan pemeriksaan admin, hanya bila admin memilih menampilkannya --}}
+                            @if ($item->tampilkan_catatan && $item->catatan_pemeriksaan)
+                                <p class="mt-2 rounded-lg bg-navy-50 px-3 py-2 text-sm whitespace-pre-line text-navy-900"><span class="font-semibold">Catatan admin:</span> {{ $item->catatan_pemeriksaan }}</p>
+                            @endif
                         </div>
 
                         <div class="flex items-center gap-3">

@@ -94,6 +94,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/laporan/{id_laporan}', [AdminLaporanController::class, 'show'])
         ->name('admin.laporan.show');
 
+    // laporan yang belum diteruskan + pemeriksaan manual
+    Route::get('/admin/laporan-masuk', [AdminLaporanController::class, 'masuk'])
+        ->name('admin.laporan.masuk');
+
+    Route::patch('/admin/laporan/{id_laporan}/pemeriksaan', [AdminLaporanController::class, 'periksa'])
+        ->name('admin.laporan.periksa');
+
     Route::get('/admin/akun', [AdminAkunController::class, 'index'])
         ->name('admin.akun.index');
 
