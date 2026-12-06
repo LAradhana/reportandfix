@@ -104,7 +104,9 @@
 
                             <td>{{ $item->lantai }}</td>
 
-                            <td>{{ $item->barang_count }}</td>
+                            <td>
+                                <a href="{{ route('admin.barang.index', ['ruangan' => $item->id_ruangan]) }}">{{ $item->barang_count }}</a>
+                            </td>
 
                             <td>{{ $item->laporan_count }}</td>
 
