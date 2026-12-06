@@ -25,7 +25,15 @@
                 <span>Laporan</span>
             </div>
 
+            <a href="{{ route('pelapor.form-laporan') }}" class="btn-detail btn-lapor">
+                + Buat Laporan
+            </a>
+
         </section>
+
+        @if (session('success'))
+            <div class="flash-sukses">{{ session('success') }}</div>
+        @endif
 
 
         <!-- Status Legend -->
@@ -65,7 +73,7 @@
                     <div class="laporan-info">
 
                         <h2>
-                            {{ $item->nama_laporan }}
+                            {{ $item->barang->nama_lengkap ?? 'Lainnya' }} · {{ $item->ruangan->kode_ruangan }}
                         </h2>
 
                         <div class="laporan-meta">
@@ -75,7 +83,11 @@
                             </span>
 
                             <span>
-                                {{ $item->created_at }}
+                                {{ $item->nomor_tiket }}
+                            </span>
+
+                            <span>
+                                {{ $item->created_at->translatedFormat('j M Y, H:i') }}
                             </span>
 
                         </div>

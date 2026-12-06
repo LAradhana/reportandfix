@@ -311,3 +311,23 @@
         flex-wrap: wrap;
     }
 }
+
+/* tombol Buat Laporan + pesan sukses setelah mengirim laporan */
+.btn-lapor {
+    display: inline-block;
+
+    margin-top: 14px;
+}
+
+.flash-sukses {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+
+    border-radius: 10px;
+
+    background: #e8f7ee;
+    color: #1d7a45;
+
+    font-size: 14px;
+    font-weight: 600;
+}
