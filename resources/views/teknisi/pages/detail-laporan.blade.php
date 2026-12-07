@@ -3,9 +3,11 @@
 @section('title', 'Tugas ' . $laporan->nomor_tiket)
 @section('deskripsi', 'Detail kerusakan dan penanganan.')
 
+{{-- induk untuk tombol Back/Kembali: laporan Selesai/Tidak Selesai → Riwayat, lainnya → Daftar Tugas --}}
+@section('induk', route(in_array($laporan->id_status, [4, 6]) ? 'teknisi.riwayat' : 'teknisi.laporan'))
+
 @section('aksi')
-    {{-- laporan yang sudah Selesai/Tidak Selesai kembali ke Riwayat --}}
-    <a href="{{ route(in_array($laporan->id_status, [4, 6]) ? 'teknisi.riwayat' : 'teknisi.laporan') }}" class="tombol tombol-garis">
+    <a href="@yield('induk')" data-kembali class="tombol tombol-garis">
         <x-ikon nama="arrow-left" class="size-4" />
         Kembali
     </a>

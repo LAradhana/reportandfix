@@ -1,6 +1,7 @@
 # Report & Fix
 
 Aplikasi web helpdesk dan tracking kerusakan fasilitas kampus (tugas mata kuliah Rekayasa Perangkat Lunak, Unsrat).
+Nama yang tampil di aplikasi: Helpdesk Fasilitas Kampus, diatur lewat `APP_NAME`.
 Basisnya kode LaporInfra (github.com/fadlyproduktif-gif/LaporInfra, remote `upstream`), lalu diubah sesuai proposal di `docs/proposal.pdf`.
 Repo kerja: github.com/LAradhana/reportandfix (remote `origin`). Tidak ada push ke `upstream`.
 Target: 5 fitur Must dan fitur tambahan selesai, skenario demo berjalan. Tidak ada pembagian per hari atau per sprint; pengerjaan berurutan sampai selesai.
@@ -17,7 +18,7 @@ Jadwal mingguan/sprint di `docs/keputusan-project.md` adalah jadwal proposal, bu
 - `teknisi`: melihat dashboard, tugas miliknya, riwayat laporan, dan notifikasi lonceng; memulai perbaikan; mengunggah foto bukti atau menandai Tidak Selesai. Tampilan untuk ponsel.
 
 Akun dibuat lewat registrasi mandiri (nama, email, password; tanpa verifikasi email) dan selalu menjadi `pelapor`.
-Admin yang mengubah peran menjadi teknisi/admin (admin tidak bisa mengubah perannya sendiri). Admin utama dibuat oleh seeder dari `.env`; akun contoh teknisi/pelapor dari seeder hanya dibuat di lingkungan lokal. Login cukup email + password.
+Admin yang mengubah peran menjadi teknisi/admin (admin tidak bisa mengubah perannya sendiri). Admin utama dibuat oleh seeder dari `.env`; akun contoh teknisi/pelapor dari seeder hanya dibuat di lingkungan lokal. Login cukup email + password. Sesi berakhir setelah 5 menit tanpa aktivitas (`SESSION_LIFETIME`).
 
 ## Alur status laporan
 - Dilaporkan → Ditugaskan → Diproses → Selesai

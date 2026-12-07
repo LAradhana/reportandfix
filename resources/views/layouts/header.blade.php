@@ -1,4 +1,4 @@
-{{-- Header: logo, breadcrumb, lonceng notifikasi, menu akun ($user, $namaPeran, $jumlahBelumDibaca dari layout) --}}
+{{-- Header: logo, breadcrumb, lonceng notifikasi, menu akun ($user, $namaPeran, $ruteBeranda, $jumlahBelumDibaca dari layout) --}}
 <header class="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 lg:px-6">
 
     <div class="flex min-w-0 items-center gap-3">
@@ -8,10 +8,10 @@
             <x-ikon nama="menu" class="size-5" />
         </button>
 
-        <a href="{{ route('home') }}" class="flex min-w-0 items-center">
+        <a href="{{ route($ruteBeranda) }}" data-ganti class="flex min-w-0 items-center">
             <span class="min-w-0">
-                <span class="block font-bold tracking-tight text-navy-900">REPORT<span class="text-aksen">&amp;FIX</span></span>
-                <span class="hidden truncate text-xs text-slate-500 sm:block">Helpdesk Fasilitas Kampus</span>
+                <span class="block text-sm leading-tight font-bold tracking-tight text-navy-900 sm:text-base">HELPDESK <span class="block text-aksen sm:inline">FASILITAS KAMPUS</span></span>
+                <span class="hidden truncate text-xs text-slate-500 sm:block">Universitas Sam Ratulangi</span>
             </span>
         </a>
     </div>
@@ -21,13 +21,13 @@
 
         {{-- Breadcrumb --}}
         <nav class="hidden text-sm text-slate-500 md:block" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-navy-700">Beranda</a>
+            <a href="{{ route($ruteBeranda) }}" data-ganti class="hover:text-navy-700">Beranda</a>
             <span class="mx-1.5">/</span>
             <span class="text-slate-700">@yield('title')</span>
         </nav>
 
         {{-- Lonceng notifikasi + jumlah belum dibaca --}}
-        <a href="{{ route('notifikasi.index') }}" class="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100" title="Notifikasi">
+        <a href="{{ route('notifikasi.index') }}" data-ganti class="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100" title="Notifikasi">
             <x-ikon nama="bell" class="size-5" />
 
             @if ($jumlahBelumDibaca > 0)

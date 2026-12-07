@@ -3,6 +3,13 @@
 @section('title', 'Data Barang')
 @section('deskripsi', 'Barang per ruangan, muncul di dropdown form lapor. Barang yang masih punya laporan aktif tidak bisa ditandai dihapus.')
 
+{{-- induk untuk tombol Back: kategori → ruangan → Data Barang (tanpa ruangan) → Beranda --}}
+@if ($kategoriDipilih)
+    @section('induk', route('admin.barang.index', ['ruangan' => $ruanganDipilih->id_ruangan]))
+@elseif ($ruanganDipilih)
+    @section('induk', route('admin.barang.index'))
+@endif
+
 @section('content')
 
     {{-- Form tambah barang (satu atau banyak sekaligus) --}}
@@ -106,7 +113,9 @@
                     @foreach ($kategori as $k)
                         @php $jumlah = $jumlahPerKategori[$k->id_kategori] ?? 0; @endphp
 
+                        {{-- pindah antarkategori (data-ganti) tidak menambah langkah riwayat --}}
                         <a href="{{ route('admin.barang.index', ['ruangan' => $ruanganDipilih->id_ruangan, 'kategori' => $k->id_kategori]) }}"
+                            @if ($kategoriDipilih) data-ganti @endif
                             @class([
                                 'rounded-lg border px-4 py-3 transition',
                                 'border-navy-600 bg-navy-50 ring-2 ring-navy-100' => $kategoriDipilih?->id_kategori == $k->id_kategori,
