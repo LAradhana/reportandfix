@@ -30,6 +30,15 @@ return new class extends Migration
                 )
                 ->restrictOnDelete();
 
+            // kosong = pelapor memilih "Lainnya" (barang tidak terdaftar)
+            $table->foreignId('id_barang')
+                ->nullable()
+                ->constrained(
+                    table: 'barang',
+                    column: 'id_barang'
+                )
+                ->nullOnDelete();
+
             $table->foreignId('id_kategori')
                 ->constrained(
                     table: 'kategori',
@@ -61,6 +70,19 @@ return new class extends Migration
 
             $table->text('alasan_penolakan')
                 ->nullable();
+
+            // hasil pemeriksaan manual oleh admin (kosong = belum diperiksa)
+            $table->string('kelengkapan_data')
+                ->nullable(); // lengkap, tidak_lengkap
+
+            $table->string('hasil_pemeriksaan')
+                ->nullable(); // layak, tidak_layak
+
+            $table->text('catatan_pemeriksaan')
+                ->nullable();
+
+            $table->boolean('tampilkan_catatan')
+                ->default(false); // catatan pemeriksaan ditampilkan ke pelapor atau tidak
 
             $table->timestamps();
         });

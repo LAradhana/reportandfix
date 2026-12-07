@@ -18,7 +18,7 @@ return new class extends Migration
                 )
                 ->restrictOnDelete();
 
-            // isi QR code: /lapor/{kode_ruangan}
+            // kode yang dipilih pelapor di dropdown, mis. A-201
             $table->string('kode_ruangan')
                 ->unique();
 

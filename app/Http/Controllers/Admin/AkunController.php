@@ -15,9 +15,29 @@ class AkunController extends Controller
     {
         $akun = User::orderBy('role')->orderBy('nama_user')->get();
 
+        // Kinerja tiap teknisi (dibuka lewat tombol "Kinerja" di baris teknisi):
+        // jumlah Selesai & Tidak Selesai, serta jam pengerjaan dari Mulai Perbaikan sampai Selesai
+        $kinerja = User::where('role', 'teknisi')
+            ->with(['tugas' => fn ($query) => $query
+                ->whereIn('id_status', [4, 6]) // Selesai, Tidak Selesai
+                ->with(['history' => fn ($query) => $query->whereIn('id_status', [3, 4])->oldest()])])
+            ->get()
+            ->mapWithKeys(function ($teknisi) {
+                $selesai = $teknisi->tugas->where('id_status', 4);
+                // lama tiap laporan Selesai dalam menit; yang tidak punya waktu mulai dilewati
+                $menit = $selesai->map(fn ($laporan) => $laporan->lamaPengerjaanMenit())->filter(fn ($m) => $m !== null);
+
+                return [$teknisi->id_user => [
+                    'selesai' => $selesai->count(),
+                    'tidak_selesai' => $teknisi->tugas->where('id_status', 6)->count(),
+                    'total_jam' => $menit->sum() / 60,
+                    'rata_jam' => $menit->isNotEmpty() ? $menit->avg() / 60 : null,
+                ]];
+            });
+
         return view('admin.pages.akun.index', [
-            'user' => Auth::user(), // dipakai header admin
             'akun' => $akun,
+            'kinerja' => $kinerja,
             'adminUtama' => config('app.admin_utama'),
         ]);
     }
