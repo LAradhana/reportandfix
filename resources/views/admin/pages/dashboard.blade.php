@@ -23,6 +23,61 @@
     </div>
 
 
+    {{-- Laporan selesai: teknisi dan lama pengerjaan (Mulai Perbaikan sampai Selesai) --}}
+    <div class="kartu mt-6">
+        <div class="kartu-kepala">
+            <div>
+                <h2 class="kartu-judul">Laporan selesai</h2>
+                <p class="kartu-sub">Teknisi yang mengerjakan dan lama pengerjaan, dari Mulai Perbaikan sampai Selesai.</p>
+            </div>
+        </div>
+
+        @if ($laporanSelesai->isEmpty())
+            <x-kosong judul="Belum ada laporan selesai" pesan="Laporan yang selesai diperbaiki teknisi akan muncul di sini." />
+        @else
+            <div class="overflow-x-auto">
+                <table class="tabel">
+                    <thead>
+                        <tr>
+                            <th>No. Tiket</th>
+                            <th>Barang</th>
+                            <th>Teknisi</th>
+                            <th>Mulai</th>
+                            <th>Selesai</th>
+                            <th>Lama</th>
+                            <th>Tindakan</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach ($laporanSelesai as $item)
+                            <tr>
+                                <td class="font-medium whitespace-nowrap text-slate-900">{{ $item->nomor_tiket }}</td>
+                                <td class="whitespace-nowrap">{{ $item->barang->nama_lengkap ?? 'Lainnya' }} · {{ $item->ruangan->kode_ruangan }}</td>
+                                <td class="whitespace-nowrap">{{ $item->teknisi->nama_user ?? '-' }}</td>
+                                <td class="whitespace-nowrap">{{ $item->waktu_mulai?->translatedFormat('j M Y, H:i') ?? '-' }}</td>
+                                <td class="whitespace-nowrap">{{ $item->waktu_selesai?->translatedFormat('j M Y, H:i') ?? '-' }}</td>
+                                <td class="font-semibold whitespace-nowrap text-slate-900">
+                                    @if ($item->lama_hari !== null)
+                                        {{ number_format($item->lama_hari, 1, ',', '.') }} hari
+                                        {{-- rincian jam/menit, berguna bila perbaikan kurang dari sehari --}}
+                                        <span class="block text-xs font-normal text-slate-500">{{ $item->waktu_mulai->diffAsCarbonInterval($item->waktu_selesai)->forHumans(['parts' => 2]) }}</span>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                                <td>
+                                    <a href="{{ route('admin.laporan.show', $item->id_laporan) }}" class="font-semibold text-navy-700 hover:underline">Lihat</a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
+
+
     {{-- Laporan terbaru --}}
     <div class="kartu mt-6">
         <div class="kartu-kepala">
