@@ -34,7 +34,17 @@
                         <tr>
                             <td>{{ $loop->iteration }}</td>
 
-                            <td class="font-medium text-slate-900">{{ $item->nama_user }}</td>
+                            <td class="font-medium text-slate-900">
+                                {{ $item->nama_user }}
+
+                                {{-- teknisi: tombol untuk membuka baris kinerja di bawahnya --}}
+                                @if ($item->role === 'teknisi')
+                                    <button type="button" class="tombol tombol-garis tombol-kecil ml-2"
+                                        onclick="document.getElementById('kinerja-{{ $item->id_user }}').classList.toggle('hidden')">
+                                        Kinerja
+                                    </button>
+                                @endif
+                            </td>
 
                             <td>{{ $item->email }}</td>
 
@@ -68,6 +78,37 @@
                                 @endif
                             </td>
                         </tr>
+
+                        {{-- Kinerja teknisi, tersembunyi sampai tombol "Kinerja" ditekan --}}
+                        @if ($item->role === 'teknisi')
+                            @php $k = $kinerja[$item->id_user]; @endphp
+                            <tr id="kinerja-{{ $item->id_user }}" class="hidden bg-slate-50">
+                                <td colspan="5">
+                                    <p class="mb-3 text-xs text-slate-500">Kinerja {{ $item->nama_user }} · jam dihitung dari Mulai Perbaikan sampai Selesai</p>
+
+                                    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                                        <div class="rounded-lg border border-slate-200 bg-white p-3">
+                                            <p class="text-xs text-slate-500">Selesai</p>
+                                            <p class="mt-1 text-xl font-bold text-emerald-700">{{ $k['selesai'] }}</p>
+                                        </div>
+                                        <div class="rounded-lg border border-slate-200 bg-white p-3">
+                                            <p class="text-xs text-slate-500">Tidak selesai</p>
+                                            <p class="mt-1 text-xl font-bold text-orange-700">{{ $k['tidak_selesai'] }}</p>
+                                        </div>
+                                        <div class="rounded-lg border border-slate-200 bg-white p-3">
+                                            <p class="text-xs text-slate-500">Total jam pengerjaan</p>
+                                            <p class="mt-1 text-xl font-bold text-slate-900">{{ number_format($k['total_jam'], 1, ',', '.') }} jam</p>
+                                        </div>
+                                        <div class="rounded-lg border border-slate-200 bg-white p-3">
+                                            <p class="text-xs text-slate-500">Rata-rata per laporan</p>
+                                            <p class="mt-1 text-xl font-bold text-slate-900">
+                                                {{ $k['rata_jam'] !== null ? number_format($k['rata_jam'], 1, ',', '.') . ' jam' : '-' }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endif
                     @endforeach
                 </tbody>
             </table>

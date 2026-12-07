@@ -113,4 +113,26 @@ class Laporan extends Model
             'id_laporan',
         );
     }
+
+    // Waktu Mulai Perbaikan = riwayat terakhir berstatus Diproses (3)
+    public function waktuMulai()
+    {
+        return $this->history->where('id_status', 3)->last()?->created_at;
+    }
+
+    // Waktu Selesai = riwayat terakhir berstatus Selesai (4)
+    public function waktuSelesai()
+    {
+        return $this->history->where('id_status', 4)->last()?->created_at;
+    }
+
+    // Lama pengerjaan dalam menit, dari Mulai Perbaikan sampai Selesai.
+    // Dipakai statistik dashboard dan kinerja teknisi. Null bila salah satu waktu tidak ada.
+    public function lamaPengerjaanMenit(): ?float
+    {
+        $mulai = $this->waktuMulai();
+        $selesai = $this->waktuSelesai();
+
+        return $mulai && $selesai ? $mulai->diffInMinutes($selesai) : null;
+    }
 }
