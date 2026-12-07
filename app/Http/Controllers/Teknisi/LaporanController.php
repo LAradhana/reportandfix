@@ -4,10 +4,17 @@ namespace App\Http\Controllers\Teknisi;
 
 use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 use App\Http\Controllers\Controller;
+use App\Mail\LaporanSelesaiMail;
+use App\Models\FotoLaporan;
 use App\Models\HistoryLaporan;
 use App\Models\Laporan;
+use App\Models\User;
+use App\Notifications\NotifikasiLonceng;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 
 class LaporanController extends Controller
 {
@@ -98,6 +105,131 @@ class LaporanController extends Controller
         return redirect()
             ->route('teknisi.detail-laporan', $id_laporan)
             ->with('success', 'Perbaikan dimulai. Unggah foto bukti setelah selesai.');
+    }
+
+    // Selesai: teknisi mengunggah foto bukti (wajib) + catatan → laporan Selesai (BR-03).
+    // Slot teknisi otomatis terbuka karena slot dihitung dari status Ditugaskan/Diproses.
+    public function selesai(Request $request, int $id_laporan)
+    {
+        $data = $request->validate([
+            'foto_bukti' => 'required|image|mimes:jpg,jpeg,png|max:5120', // 5 MB
+            'catatan' => 'nullable|string|max:500',
+        ], [
+            'foto_bukti.required' => 'Foto bukti perbaikan wajib diunggah.',
+            'foto_bukti.image' => 'File harus berupa gambar.',
+            'foto_bukti.mimes' => 'Foto harus berformat JPG atau PNG.',
+            'foto_bukti.max' => 'Ukuran foto maksimal 5 MB.',
+            'foto_bukti.uploaded' => 'Foto gagal diunggah, coba lagi (maks. 5 MB).',
+            'catatan.max' => 'Catatan maksimal 500 karakter.',
+        ]);
+
+        $pathFoto = $request->file('foto_bukti')->store('laporan', 'public');
+
+        try {
+            $galat = DB::transaction(function () use ($id_laporan, $data, $pathFoto) {
+                $laporan = Laporan::where('id_teknisi', Auth::id())
+                    ->lockForUpdate()
+                    ->findOrFail($id_laporan);
+
+                if ($laporan->id_status != 3) {
+                    return "Laporan {$laporan->nomor_tiket} tidak sedang diproses, tidak bisa ditandai selesai.";
+                }
+
+                FotoLaporan::create([
+                    'id_laporan' => $laporan->id_laporan,
+                    'jenis' => 'perbaikan',
+                    'path_file' => $pathFoto,
+                ]);
+
+                $laporan->update(['id_status' => 4]); // Selesai
+
+                HistoryLaporan::create([
+                    'id_laporan' => $laporan->id_laporan,
+                    'id_user_pengubah' => Auth::id(),
+                    'id_status' => 4,
+                    'catatan' => 'Selesai diperbaiki.' . (empty($data['catatan']) ? '' : ' ' . $data['catatan']),
+                ]);
+
+                return null;
+            });
+        } catch (\Throwable $e) {
+            Storage::disk('public')->delete($pathFoto); // foto tidak dibiarkan menumpuk bila gagal
+            throw $e;
+        }
+
+        if ($galat) {
+            Storage::disk('public')->delete($pathFoto);
+
+            return back()->with('error', $galat);
+        }
+
+        $laporan = Laporan::with(['user', 'teknisi', 'ruangan', 'barang', 'kategori'])->findOrFail($id_laporan);
+
+        // lonceng + email ke pelapor (admin tidak dapat email; cukup terlihat di aplikasi)
+        $laporan->user->notify(new NotifikasiLonceng(
+            "Laporan {$laporan->nomor_tiket} sudah selesai diperbaiki.",
+            route('pelapor.laporan-saya', [], false),
+        ));
+
+        try {
+            Mail::to($laporan->user->email)->send(new LaporanSelesaiMail($laporan, $data['catatan'] ?? null));
+        } catch (\Throwable $e) {
+            report($e); // email gagal tidak membatalkan status Selesai
+        }
+
+        return redirect()
+            ->route('teknisi.detail-laporan', $id_laporan)
+            ->with('success', "Laporan {$laporan->nomor_tiket} selesai. Terima kasih!");
+    }
+
+    // Tidak Selesai: alasan wajib, diberitahukan ke admin dan pelapor lewat lonceng saja (BR-05)
+    public function tidakSelesai(Request $request, int $id_laporan)
+    {
+        $data = $request->validate([
+            'alasan' => 'required|string|max:500',
+        ], [
+            'alasan.required' => 'Alasan tidak selesai wajib diisi.',
+            'alasan.max' => 'Alasan maksimal 500 karakter.',
+        ]);
+
+        $galat = DB::transaction(function () use ($id_laporan, $data) {
+            $laporan = Laporan::where('id_teknisi', Auth::id())
+                ->lockForUpdate()
+                ->findOrFail($id_laporan);
+
+            if ($laporan->id_status != 3) {
+                return "Laporan {$laporan->nomor_tiket} tidak sedang diproses, tidak bisa ditandai tidak selesai.";
+            }
+
+            $laporan->update(['id_status' => 6]); // Tidak Selesai
+
+            // alasan disimpan di riwayat; pelapor membacanya di riwayat status laporannya
+            HistoryLaporan::create([
+                'id_laporan' => $laporan->id_laporan,
+                'id_user_pengubah' => Auth::id(),
+                'id_status' => 6,
+                'catatan' => 'Tidak selesai: ' . $data['alasan'],
+            ]);
+
+            return null;
+        });
+
+        if ($galat) {
+            return back()->with('error', $galat);
+        }
+
+        $laporan = Laporan::with(['user', 'teknisi'])->findOrFail($id_laporan);
+        $pesan = "Laporan {$laporan->nomor_tiket} tidak selesai: {$data['alasan']}";
+
+        foreach (User::where('role', 'admin')->get() as $admin) {
+            $admin->notify(new NotifikasiLonceng($pesan, route('admin.laporan.show', $laporan->id_laporan, false)));
+        }
+
+        $laporan->user->notify(new NotifikasiLonceng($pesan, route('pelapor.laporan-saya', [], false)));
+
+        return redirect()
+            ->route('teknisi.detail-laporan', $id_laporan)
+            ->with('success', "Laporan {$laporan->nomor_tiket} ditandai tidak selesai. Admin sudah diberi tahu.");
     }
 
     // tugas aktif teknisi yang login: prioritas tinggi dulu, lalu yang paling lama
