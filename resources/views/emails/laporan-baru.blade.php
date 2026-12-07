@@ -7,5 +7,5 @@
 
     <p>Silakan verifikasi laporan ini: tolak dengan alasan, atau tetapkan prioritas dan tugaskan teknisi.</p>
 
-    <p><a href="{{ route('admin.laporan.show', $laporan->id_laporan) }}">Buka laporan di Report &amp; Fix</a></p>
+    <p><a href="{{ route('admin.laporan.show', $laporan->id_laporan) }}">Buka laporan di {{ config('app.name') }}</a></p>
 </div>

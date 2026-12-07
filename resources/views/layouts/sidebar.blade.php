@@ -63,7 +63,8 @@
                             $aktif = request()->is(...(array) $pola);
                         @endphp
 
-                        <a href="{{ route($namaRoute) }}"
+                        {{-- data-ganti: pindah menu tidak menambah riwayat browser (lihat skrip di layouts/app) --}}
+                        <a href="{{ route($namaRoute) }}" data-ganti
                             @class([
                                 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition',
                                 'bg-white text-navy-900 shadow-sm' => $aktif,
