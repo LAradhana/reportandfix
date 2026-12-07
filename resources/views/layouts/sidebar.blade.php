@@ -17,8 +17,11 @@
             ],
         ],
         'teknisi' => [
-            'Tugas' => [
-                ['Daftar Tugas', 'teknisi.laporan', 'teknisi/laporan*', 'wrench'],
+            'Utama' => [
+                ['Dashboard', 'teknisi.dashboard', 'teknisi/dashboard', 'layout-dashboard'],
+                // jumlah tugas yang belum dimulai (status Ditugaskan)
+                ['Daftar Tugas', 'teknisi.laporan', ['teknisi/laporan*', 'teknisi/detail-laporan/*'], 'wrench',
+                    \App\Models\Laporan::where('id_teknisi', $user->id_user)->where('id_status', 2)->count()],
             ],
         ],
         default => [

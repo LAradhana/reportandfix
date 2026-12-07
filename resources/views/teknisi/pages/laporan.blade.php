@@ -1,130 +1,22 @@
-@extends('teknisi.layouts.app')
+@extends('layouts.app')
 
-@section('title', 'Laporan')
-@section('breadcrumb', 'PUPR')
-@section('page_title', 'Daftar Laporan')
-
-@push('styles')
-    @vite('resources/css/teknisi/laporan.css')
-@endpush
+@section('title', 'Daftar Tugas')
+@section('deskripsi', 'Laporan yang ditugaskan kepada Anda dan belum selesai.')
 
 @section('content')
-    <div class="page-intro">
-        <div>
-            <h2>Daftar Laporan</h2>
-            <p>Laporan yang ditugaskan kepada Anda.</p>
+
+    @if ($laporan->isEmpty())
+        <div class="kartu">
+            <x-kosong judul="Tidak ada tugas" pesan="Tugas dari admin akan muncul di sini." />
         </div>
+    @else
+        <p class="mb-3 text-sm text-slate-500">{{ $laporan->count() }} tugas · prioritas tinggi di atas</p>
 
-        <div class="total-badge">
-            <span>▤</span>
-            <span>{{ $laporan->count() }}</span>
-            <span>Laporan</span>
+        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            @foreach ($laporan as $item)
+                @include('teknisi.partials.kartu-tugas')
+            @endforeach
         </div>
-    </div>
+    @endif
 
-    <section class="filter-card">
-        <form action="{{ url('/teknisi/laporan') }}" method="GET" class="filter-form">
-            <label class="search-box">
-                <span>⌕</span>
-                <input type="search" name="search" value="{{ request('search') }}" placeholder="Cari laporan atau lokasi..."
-                    aria-label="Cari laporan atau lokasi">
-            </label>
-
-            <select name="status" aria-label="Filter status">
-                <option value="">Semua Status</option>
-
-                @forelse ($status as $item)
-                    <option value="{{ $item->id_status }}" @selected(request('status') == $item->id_status)>
-                        {{ $item->nama_status }}
-                    </option>
-
-                @empty
-                    <option>belum ada</option>
-                @endforelse
-
-            </select>
-
-            <button type="submit" class="btn-filter">Filter</button>
-        </form>
-    </section>
-
-    <section class="report-table-card">
-        <div class="table-wrap">
-            <table class="report-table">
-                <thead>
-                    <tr>
-                        <th>No.</th>
-                        <th>Nama Laporan</th>
-                        <th>Kategori</th>
-                        <th>Lokasi</th>
-                        <th>Status</th>
-                        <th>Tanggal Laporan</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @forelse($laporan as $index => $item)
-                        <tr>
-                            <td class="number-cell">{{ $index + 1 }}</td>
-
-                            <td class="name-cell">
-                                {{ $item->nama_laporan }}
-                            </td>
-
-                            <td>
-                                <span class="category-pill">
-                                    {{ $item->kategori->nama_kategori }}
-                                </span>
-                            </td>
-
-                            <td class="location-cell">
-                                {{ $item->lokasi }}
-                            </td>
-
-                            @php
-                                $statusKey = match ($item->id_status) {
-                                    1 => 'waiting',
-                                    2 => 'postponed',
-                                    3 => 'rejected',
-                                    4 => 'accepted',
-                                    5 => 'processing',
-                                    6 => 'completed',
-                                    default => 'unknow',
-                                };
-                            @endphp
-
-                            <td>
-                                <span class="status-pill status-{{ $statusKey }}">
-                                    ● {{ $item->statusLaporan->nama_status }}
-                                </span>
-                            </td>
-
-                            <td class="date-cell">
-                                {{ $item->created_at }}
-                            </td>
-
-                            <td>
-                                <a href="{{ route('teknisi.detail-laporan', $item->id_laporan) }}" class="btn-detail">
-                                    <span>◉</span>
-                                    Lihat &amp; Tangani
-                                </a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="empty-state">
-                                Belum ada laporan yang ditujukan kepada divisi ini.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        <div class="table-footer">
-            Menampilkan <strong>{{ $laporan->count() }}</strong>
-            laporan
-        </div>
-    </section>
 @endsection

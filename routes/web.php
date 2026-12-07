@@ -22,7 +22,7 @@ Route::get('/', function () {
 
     return match (Auth::user()->role) {
         'pelapor' => redirect()->route('pelapor.laporan-saya'),
-        'teknisi' => redirect()->route('teknisi.laporan'),
+        'teknisi' => redirect()->route('teknisi.dashboard'),
         'admin' => redirect()->route('admin.dashboard'),
         default => abort(403),
     };
@@ -75,11 +75,15 @@ Route::middleware(['auth', 'role:pelapor'])->group(function () {
 
 //[TEKNISI]
 Route::middleware(['auth', 'role:teknisi'])->group(function () {
+    Route::get('/teknisi/dashboard', [TeknisiLaporanController::class, 'dashboard'])->name('teknisi.dashboard');
+
+    // daftar tugas aktif (Ditugaskan/Diproses) milik teknisi yang login
     Route::get('/teknisi/laporan', [TeknisiLaporanController::class, 'index'])->name('teknisi.laporan');
 
-    Route::put('/teknisi/laporan/update', [TeknisiLaporanController::class, 'update'])->name('teknisi.laporan.update');
-
     Route::get('/teknisi/detail-laporan/{id_laporan}', [TeknisiLaporanController::class, 'detail'])->name('teknisi.detail-laporan');
+
+    // Mulai Perbaikan: Ditugaskan → Diproses
+    Route::patch('/teknisi/laporan/{id_laporan}/mulai', [TeknisiLaporanController::class, 'mulai'])->name('teknisi.laporan.mulai');
 });
 
 
