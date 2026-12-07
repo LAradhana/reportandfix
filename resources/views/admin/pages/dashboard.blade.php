@@ -80,13 +80,15 @@
                     $lebar = $n > 0 ? max($persen, 2) : 0; // bar tetap terlihat walau porsinya kecil
                 @endphp
 
+                {{-- Ponsel: nama dan angka di baris atas, bar selebar kartu di bawahnya.
+                     Layar lebar (sm:): satu baris, nama | bar | angka. --}}
                 <a href="{{ route('admin.laporan.index', ['status' => $s->id_status]) }}"
-                    class="grid grid-cols-[7.5rem_minmax(0,1fr)_4.5rem] items-center gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-slate-50">
+                    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-lg px-2 py-2 text-sm hover:bg-slate-50 sm:grid-cols-[7.5rem_minmax(0,1fr)_4.5rem] sm:py-1.5">
                     <span class="text-slate-700">{{ $s->nama_status }}</span>
-                    <span class="h-2 rounded-full bg-slate-100">
+                    <span class="col-span-2 row-start-2 h-2 rounded-full bg-slate-100 sm:col-span-1 sm:col-start-2 sm:row-start-1">
                         <span class="block h-2 rounded-full bg-navy-600" style="width: {{ $lebar }}%"></span>
                     </span>
-                    <span class="text-right text-slate-500"><span class="font-semibold text-slate-900">{{ $n }}</span> · {{ $persen }}%</span>
+                    <span class="text-right text-slate-500 sm:col-start-3"><span class="font-semibold text-slate-900">{{ $n }}</span> · {{ $persen }}%</span>
                 </a>
             @endforeach
         </div>
