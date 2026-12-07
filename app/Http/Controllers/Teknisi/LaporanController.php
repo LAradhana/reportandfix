@@ -182,7 +182,7 @@ class LaporanController extends Controller
         // lonceng + email ke pelapor (admin tidak dapat email; cukup terlihat di aplikasi)
         $laporan->user->notify(new NotifikasiLonceng(
             "Laporan {$laporan->nomor_tiket} sudah selesai diperbaiki.",
-            route('pelapor.laporan-saya', [], false),
+            route('pelapor.laporan-saya', [], false) . '#laporan-' . $laporan->id_laporan,
         ));
 
         try {
@@ -239,7 +239,7 @@ class LaporanController extends Controller
             $admin->notify(new NotifikasiLonceng($pesan, route('admin.laporan.show', $laporan->id_laporan, false)));
         }
 
-        $laporan->user->notify(new NotifikasiLonceng($pesan, route('pelapor.laporan-saya', [], false)));
+        $laporan->user->notify(new NotifikasiLonceng($pesan, route('pelapor.laporan-saya', [], false) . '#laporan-' . $laporan->id_laporan));
 
         return redirect()
             ->route('teknisi.detail-laporan', $id_laporan)

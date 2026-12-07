@@ -67,8 +67,7 @@ Route::middleware(['auth', 'role:pelapor'])->group(function () {
     Route::post('/lapor', [PelaporLaporanController::class, 'store'])
         ->name('pelapor.form-laporan.store');
 
-    Route::get('/pelapor/detail-laporan/{id_laporan}', [PelaporLaporanController::class, 'detailLaporan'])->name('pelapor.detail-laporan');
-
+    // riwayat laporan; tiap laporan dibuka lewat dropdown (alamat #laporan-ID membukanya langsung)
     Route::get('/pelapor/laporan-saya', [PelaporLaporanController::class, 'index'])->name('pelapor.laporan-saya');
 });
 
