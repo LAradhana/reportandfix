@@ -19,8 +19,21 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            // Kembali ke halaman yang tadi dibuka sebelum diminta login (mis. /lapor);
-            // kalau tidak ada, ke route 'home' yang mengarahkan sesuai peran
+            // Halaman yang tadi dibuka sebelum diminta login (mis. /lapor). Kalau halaman itu
+            // milik peran lain, tujuannya dibuang supaya pengguna tidak berakhir di 403.
+            $tujuan = parse_url($request->session()->get('url.intended', ''), PHP_URL_PATH) ?? '';
+            $peranTujuan = match (true) {
+                str_starts_with($tujuan, '/admin') => 'admin',
+                str_starts_with($tujuan, '/teknisi') => 'teknisi',
+                $tujuan === '/lapor' || str_starts_with($tujuan, '/pelapor') => 'pelapor',
+                default => null, // halaman bersama, mis. /notifikasi
+            };
+
+            if ($peranTujuan !== null && $peranTujuan !== Auth::user()->role) {
+                $request->session()->forget('url.intended');
+            }
+
+            // ke halaman tujuan; kalau tidak ada, ke route 'home' yang mengarahkan sesuai peran
             return redirect()->intended(route('home'));
         }
 
