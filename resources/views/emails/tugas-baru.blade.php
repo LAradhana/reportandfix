@@ -7,5 +7,5 @@
 
     <p>Tekan <strong>Mulai Perbaikan</strong> saat mulai bekerja, lalu unggah foto bukti setelah selesai.</p>
 
-    <p><a href="{{ route('teknisi.detail-laporan', $laporan->id_laporan) }}">Buka tugas di Report &amp; Fix</a></p>
+    <p><a href="{{ route('teknisi.detail-laporan', $laporan->id_laporan) }}">Buka tugas di {{ config('app.name') }}</a></p>
 </div>

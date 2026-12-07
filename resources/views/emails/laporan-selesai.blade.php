@@ -11,5 +11,5 @@
 
     <p>Jika fasilitas masih rusak, silakan buat laporan baru.</p>
 
-    <p><a href="{{ route('pelapor.laporan-saya') . '#laporan-' . $laporan->id_laporan }}">Lihat laporan dan foto bukti di Report &amp; Fix</a></p>
+    <p><a href="{{ route('pelapor.laporan-saya') . '#laporan-' . $laporan->id_laporan }}">Lihat laporan dan foto bukti di {{ config('app.name') }}</a></p>
 </div>

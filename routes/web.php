@@ -49,6 +49,11 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
+// Dipanggil skrip di layouts/app saat pengguna mengetik di formulir: sesi diperpanjang tanpa memuat ulang halaman
+Route::get('/sesi', fn () => response()->noContent())
+    ->middleware('auth')
+    ->name('sesi');
+
 
 //[NOTIFIKASI LONCENG] semua peran
 Route::middleware('auth')->group(function () {
