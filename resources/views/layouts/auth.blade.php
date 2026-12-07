@@ -24,10 +24,7 @@
 
         {{-- Kiri: nama aplikasi dan penjelasan singkat (disembunyikan di ponsel) --}}
         <div class="hidden w-1/2 flex-col justify-between bg-navy-900 p-12 text-white lg:flex xl:p-16">
-            <div class="flex items-center gap-3">
-                <span class="grid size-10 place-items-center rounded-lg bg-white/10 text-aksen">⚡</span>
-                <span class="text-xl font-bold tracking-tight">REPORT<span class="text-aksen">&amp;FIX</span></span>
-            </div>
+            <span class="text-xl font-bold tracking-tight">REPORT<span class="text-aksen">&amp;FIX</span></span>
 
             <div class="max-w-lg">
                 <p class="text-xs font-semibold tracking-wider text-aksen uppercase">Helpdesk Fasilitas Kampus</p>
@@ -37,7 +34,7 @@
                 </p>
             </div>
 
-            <p class="text-xs text-navy-200">Rekayasa Perangkat Lunak · Universitas Sam Ratulangi</p>
+            <p class="text-xs text-navy-200">&copy; 2026 Report &amp; Fix</p>
         </div>
 
         {{-- Kanan: formulir --}}
@@ -45,12 +42,9 @@
             <div class="w-full max-w-md">
 
                 {{-- Nama aplikasi di ponsel (panel kiri tidak tampil) --}}
-                <div class="mb-8 flex items-center gap-3 lg:hidden">
-                    <span class="grid size-10 place-items-center rounded-lg bg-navy-900 text-aksen">⚡</span>
-                    <span>
-                        <span class="block text-lg font-bold tracking-tight text-navy-900">REPORT<span class="text-aksen">&amp;FIX</span></span>
-                        <span class="block text-xs text-slate-500">Helpdesk Fasilitas Kampus</span>
-                    </span>
+                <div class="mb-8 lg:hidden">
+                    <span class="block text-lg font-bold tracking-tight text-navy-900">REPORT<span class="text-aksen">&amp;FIX</span></span>
+                    <span class="block text-xs text-slate-500">Helpdesk Fasilitas Kampus</span>
                 </div>
 
                 @yield('content')

@@ -1,24 +1,161 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard')
-@section('deskripsi', 'Ringkasan laporan kerusakan fasilitas kampus.')
+
+@section('judul')
+    {{ $sapaan }}, {{ auth()->user()->nama_user }}
+@endsection
+
+@section('deskripsi')
+    {{ now()->translatedFormat('l, j F Y') }}
+@endsection
+
+@section('aksi')
+    <a href="{{ route('admin.laporan.masuk') }}" class="tombol tombol-utama">
+        Periksa laporan masuk ({{ $jumlahPerStatus[1] ?? 0 }})
+        <x-ikon nama="arrow-right" class="size-4" />
+    </a>
+@endsection
 
 @section('content')
 
-    {{-- Jumlah laporan per status --}}
-    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-7">
+    @php
+        // jumlah laporan untuk satu status; 0 bila belum ada
+        $jumlah = fn ($idStatus) => $jumlahPerStatus[$idStatus] ?? 0;
+    @endphp
 
-        <div class="kartu kartu-isi col-span-2 lg:col-span-1">
-            <p class="text-sm font-medium text-slate-500">Total laporan</p>
-            <p class="mt-2 text-3xl font-bold text-navy-900">{{ $totalLaporan }}</p>
+    {{-- Perlu tindakan: yang menunggu admin --}}
+    <div class="grid gap-3 sm:grid-cols-3 sm:gap-4">
+
+        <a href="{{ route('admin.laporan.masuk') }}" class="kartu kartu-isi block border-l-4 border-l-navy-600 transition hover:bg-slate-50">
+            <div class="flex items-start justify-between gap-2">
+                <p class="text-sm font-medium text-slate-500">Menunggu pemeriksaan</p>
+                <x-ikon nama="inbox" class="size-5 text-navy-600" />
+            </div>
+            <p class="mt-2 text-3xl font-bold text-slate-900">{{ $jumlah(1) }}</p>
+            <p class="mt-1 text-sm font-medium text-navy-700">Buka laporan masuk</p>
+        </a>
+
+        <div class="kartu kartu-isi border-l-4 border-l-navy-600">
+            <div class="flex items-start justify-between gap-2">
+                <p class="text-sm font-medium text-slate-500">Sedang dikerjakan</p>
+                <x-ikon nama="wrench" class="size-5 text-navy-600" />
+            </div>
+            <p class="mt-2 text-3xl font-bold text-slate-900">{{ $jumlah(2) + $jumlah(3) }}</p>
+            <p class="mt-1 text-sm text-slate-500">
+                <a href="{{ route('admin.laporan.index', ['status' => 2]) }}" class="hover:text-navy-700 hover:underline">Ditugaskan {{ $jumlah(2) }}</a>
+                ·
+                <a href="{{ route('admin.laporan.index', ['status' => 3]) }}" class="hover:text-navy-700 hover:underline">Diproses {{ $jumlah(3) }}</a>
+            </p>
         </div>
 
-        @foreach ($status as $s)
-            <div class="kartu kartu-isi">
-                <x-status :id="$s->id_status" :nama="$s->nama_status" />
-                <p class="mt-3 text-3xl font-bold text-slate-900">{{ $jumlahPerStatus[$s->id_status] ?? 0 }}</p>
+        <a href="{{ route('admin.laporan.index', ['status' => 6]) }}" class="kartu kartu-isi block border-l-4 border-l-navy-600 transition hover:bg-slate-50">
+            <div class="flex items-start justify-between gap-2">
+                <p class="text-sm font-medium text-slate-500">Tidak selesai</p>
+                <x-ikon nama="alert-triangle" class="size-5 text-navy-600" />
             </div>
-        @endforeach
+            <p class="mt-2 text-3xl font-bold text-slate-900">{{ $jumlah(6) }}</p>
+            <p class="mt-1 text-sm font-medium text-navy-700">Tindak lanjuti</p>
+        </a>
+
+    </div>
+
+
+    {{-- Ringkasan status: satu bar per status, urut sesuai alur; panjang bar = porsi dari total --}}
+    <div class="kartu mt-6">
+        <div class="kartu-kepala">
+            <div>
+                <h2 class="kartu-judul">Ringkasan status</h2>
+                <p class="kartu-sub">Jumlah laporan per status. Klik status untuk melihat daftarnya.</p>
+            </div>
+
+            <p class="text-sm text-slate-500"><span class="text-2xl font-bold text-navy-900">{{ $totalLaporan }}</span> laporan</p>
+        </div>
+
+        <div class="kartu-isi space-y-1">
+            @foreach ($status as $s)
+                @php
+                    $n = $jumlah($s->id_status);
+                    $persen = $totalLaporan > 0 ? round($n / $totalLaporan * 100) : 0;
+                    $lebar = $n > 0 ? max($persen, 2) : 0; // bar tetap terlihat walau porsinya kecil
+                @endphp
+
+                <a href="{{ route('admin.laporan.index', ['status' => $s->id_status]) }}"
+                    class="grid grid-cols-[7.5rem_minmax(0,1fr)_4.5rem] items-center gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-slate-50">
+                    <span class="text-slate-700">{{ $s->nama_status }}</span>
+                    <span class="h-2 rounded-full bg-slate-100">
+                        <span class="block h-2 rounded-full bg-navy-600" style="width: {{ $lebar }}%"></span>
+                    </span>
+                    <span class="text-right text-slate-500"><span class="font-semibold text-slate-900">{{ $n }}</span> · {{ $persen }}%</span>
+                </a>
+            @endforeach
+        </div>
+    </div>
+
+
+    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+
+        {{-- Laporan terbaru --}}
+        <div class="kartu lg:col-span-2">
+            <div class="kartu-kepala">
+                <div>
+                    <h2 class="kartu-judul">Laporan terbaru</h2>
+                    <p class="kartu-sub">Lima laporan yang terakhir masuk.</p>
+                </div>
+
+                <a href="{{ route('admin.laporan.index') }}" class="tombol tombol-garis tombol-kecil">Semua laporan</a>
+            </div>
+
+            @if ($laporanTerbaru->isEmpty())
+                <x-kosong judul="Belum ada laporan" pesan="Laporan dari pelapor akan muncul di sini." />
+            @else
+                <ul class="divide-y divide-slate-100">
+                    @foreach ($laporanTerbaru as $item)
+                        <li>
+                            <a href="{{ route('admin.laporan.show', $item->id_laporan) }}" class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-slate-50">
+                                <span class="min-w-0">
+                                    <span class="block font-semibold text-slate-900">{{ $item->nomor_tiket }}</span>
+                                    <span class="block truncate text-sm text-slate-500">
+                                        {{ $item->barang->nama_lengkap ?? 'Lainnya' }} · {{ $item->ruangan->kode_ruangan }} · {{ $item->user->nama_user }} · {{ $item->created_at->diffForHumans() }}
+                                    </span>
+                                </span>
+                                <x-status :id="$item->id_status" :nama="$item->statusLaporan->nama_status" class="shrink-0" />
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+
+        {{-- Ketersediaan teknisi: tugas aktif dibanding batas (BR-04) --}}
+        <div class="kartu">
+            <div class="kartu-kepala">
+                <div>
+                    <h2 class="kartu-judul">Ketersediaan teknisi</h2>
+                    <p class="kartu-sub">Tugas aktif, maksimal {{ $maksTugas }} per teknisi.</p>
+                </div>
+            </div>
+
+            <ul class="kartu-isi space-y-4">
+                @forelse ($teknisi as $t)
+                    <li>
+                        <div class="flex items-center justify-between gap-2 text-sm">
+                            <span class="truncate font-medium text-slate-800">{{ $t->nama_user }}</span>
+                            <span class="shrink-0 text-slate-500">{{ $t->tugas_aktif_count }}/{{ $maksTugas }}</span>
+                        </div>
+                        <div class="mt-2 h-2 rounded-full bg-slate-100">
+                            <div class="h-2 rounded-full bg-navy-600" style="width: {{ min(100, round($t->tugas_aktif_count / $maksTugas * 100)) }}%"></div>
+                        </div>
+                    </li>
+                @empty
+                    <li class="text-sm text-slate-500">Belum ada akun teknisi. Ubah peran akun di Data Akun.</li>
+                @endforelse
+            </ul>
+
+            <div class="border-t border-slate-100 px-5 py-3">
+                <a href="{{ route('admin.akun.index') }}" class="text-sm font-semibold text-navy-700 hover:underline">Lihat kinerja di Data Akun</a>
+            </div>
+        </div>
 
     </div>
 
@@ -30,6 +167,10 @@
                 <h2 class="kartu-judul">Laporan selesai</h2>
                 <p class="kartu-sub">Teknisi yang mengerjakan dan lama pengerjaan, dari Mulai Perbaikan sampai Selesai.</p>
             </div>
+
+            @if ($rataLamaHari !== null)
+                <p class="text-sm text-slate-500">Rata-rata <span class="font-semibold text-slate-900">{{ number_format($rataLamaHari, 1, ',', '.') }} hari</span></p>
+            @endif
         </div>
 
         @if ($laporanSelesai->isEmpty())
@@ -66,53 +207,6 @@
                                         -
                                     @endif
                                 </td>
-                                <td>
-                                    <a href="{{ route('admin.laporan.show', $item->id_laporan) }}" class="font-semibold text-navy-700 hover:underline">Lihat</a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
-    </div>
-
-
-    {{-- Laporan terbaru --}}
-    <div class="kartu mt-6">
-        <div class="kartu-kepala">
-            <div>
-                <h2 class="kartu-judul">Laporan terbaru</h2>
-                <p class="kartu-sub">Lima laporan yang terakhir masuk.</p>
-            </div>
-
-            <a href="{{ route('admin.laporan.index') }}" class="tombol tombol-garis tombol-kecil">Semua laporan</a>
-        </div>
-
-        @if ($laporanTerbaru->isEmpty())
-            <x-kosong judul="Belum ada laporan" pesan="Laporan dari pelapor akan muncul di sini." />
-        @else
-            <div class="overflow-x-auto">
-                <table class="tabel">
-                    <thead>
-                        <tr>
-                            <th>No. Tiket</th>
-                            <th>Barang</th>
-                            <th>Pelapor</th>
-                            <th>Masuk</th>
-                            <th>Status</th>
-                            <th>Tindakan</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach ($laporanTerbaru as $item)
-                            <tr>
-                                <td class="font-medium whitespace-nowrap text-slate-900">{{ $item->nomor_tiket }}</td>
-                                <td class="whitespace-nowrap">{{ $item->barang->nama_lengkap ?? 'Lainnya' }} · {{ $item->ruangan->kode_ruangan }}</td>
-                                <td class="whitespace-nowrap">{{ $item->user->nama_user }}</td>
-                                <td class="whitespace-nowrap">{{ $item->created_at->translatedFormat('j M Y, H:i') }}</td>
-                                <td><x-status :id="$item->id_status" :nama="$item->statusLaporan->nama_status" /></td>
                                 <td>
                                     <a href="{{ route('admin.laporan.show', $item->id_laporan) }}" class="font-semibold text-navy-700 hover:underline">Lihat</a>
                                 </td>

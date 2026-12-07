@@ -46,7 +46,7 @@
     class="fixed top-16 bottom-0 left-0 z-30 flex w-64 -translate-x-full flex-col bg-navy-800 px-3 py-5 text-navy-100 transition-transform lg:translate-x-0">
 
     <div class="border-b border-white/10 px-3 pb-4">
-        <p class="text-[11px] font-semibold tracking-wider text-navy-200 uppercase">Area kerja</p>
+        <p class="text-[11px] font-semibold tracking-wider text-navy-200 uppercase">Dashboard</p>
         <p class="mt-1 text-lg font-bold text-white">{{ $namaPeran }}</p>
     </div>
 

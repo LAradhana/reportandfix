@@ -4,6 +4,7 @@
 
     Bagian yang diisi tiap halaman:
       @section('title')      judul halaman (juga dipakai di tab browser dan breadcrumb)
+      @section('judul')      judul besar pengganti title, tanpa label area (opsional)
       @section('deskripsi')  kalimat penjelasan di bawah judul (opsional)
       @section('aksi')       tombol di kanan judul (opsional)
       @section('content')    isi halaman
@@ -50,9 +51,14 @@
             {{-- Judul halaman --}}
             <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p class="text-xs font-semibold tracking-wider text-navy-700 uppercase">Area {{ $namaPeran }}</p>
+                    @hasSection('judul')
+                        {{-- judul khusus halaman (mis. sapaan di dashboard), tanpa label area --}}
+                        <h1 class="text-2xl font-bold text-slate-900">@yield('judul')</h1>
+                    @else
+                        <p class="text-xs font-semibold tracking-wider text-navy-700 uppercase">Area {{ $namaPeran }}</p>
 
-                    <h1 class="mt-1 text-2xl font-bold text-slate-900">@yield('title')</h1>
+                        <h1 class="mt-1 text-2xl font-bold text-slate-900">@yield('title')</h1>
+                    @endif
 
                     @hasSection('deskripsi')
                         <p class="mt-1 text-sm text-slate-500">@yield('deskripsi')</p>
