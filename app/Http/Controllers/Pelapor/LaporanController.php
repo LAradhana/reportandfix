@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class LaporanController extends Controller
@@ -112,37 +113,49 @@ class LaporanController extends Controller
         $user = Auth::user();
         $pathFoto = $request->file('foto')->store('laporan', 'public');
 
-        $laporan = DB::transaction(function () use ($data, $idBarang, $idKategori, $user, $pathFoto) {
-            // Nomor tiket: RF-tanggal-urutan hari itu, mis. RF-20261206-001
-            $urutan = Laporan::whereDate('created_at', today())->count() + 1;
-            $nomorTiket = 'RF-' . now()->format('Ymd') . '-' . str_pad($urutan, 3, '0', STR_PAD_LEFT);
+        try {
+            $laporan = DB::transaction(function () use ($data, $idBarang, $idKategori, $user, $pathFoto) {
+                // Nomor tiket: RF-tanggal-urutan hari itu, mis. RF-20261206-001.
+                // Urutan = nomor terbesar hari ini + 1; baris dikunci (lockForUpdate) supaya dua laporan
+                // yang dikirim bersamaan tidak mendapat nomor yang sama.
+                $awalan = 'RF-' . now()->format('Ymd') . '-';
+                $tiketTerakhir = Laporan::where('nomor_tiket', 'like', $awalan . '%')
+                    ->orderByDesc('nomor_tiket')
+                    ->lockForUpdate()
+                    ->value('nomor_tiket');
+                $urutan = $tiketTerakhir ? (int) substr($tiketTerakhir, strlen($awalan)) + 1 : 1;
+                $nomorTiket = $awalan . str_pad($urutan, 3, '0', STR_PAD_LEFT);
 
-            $laporan = Laporan::create([
-                'nomor_tiket' => $nomorTiket,
-                'id_user' => $user->id_user,
-                'id_ruangan' => $data['id_ruangan'],
-                'id_barang' => $idBarang,
-                'id_kategori' => $idKategori,
-                'deskripsi' => $data['deskripsi'],
-                'id_status' => 1, // Dilaporkan
-            ]);
+                $laporan = Laporan::create([
+                    'nomor_tiket' => $nomorTiket,
+                    'id_user' => $user->id_user,
+                    'id_ruangan' => $data['id_ruangan'],
+                    'id_barang' => $idBarang,
+                    'id_kategori' => $idKategori,
+                    'deskripsi' => $data['deskripsi'],
+                    'id_status' => 1, // Dilaporkan
+                ]);
 
-            FotoLaporan::create([
-                'id_laporan' => $laporan->id_laporan,
-                'jenis' => 'kerusakan',
-                'path_file' => $pathFoto,
-            ]);
+                FotoLaporan::create([
+                    'id_laporan' => $laporan->id_laporan,
+                    'jenis' => 'kerusakan',
+                    'path_file' => $pathFoto,
+                ]);
 
-            // setiap perubahan status dicatat di riwayat
-            HistoryLaporan::create([
-                'id_laporan' => $laporan->id_laporan,
-                'id_user_pengubah' => $user->id_user,
-                'id_status' => 1,
-                'catatan' => 'Laporan dibuat.',
-            ]);
+                // setiap perubahan status dicatat di riwayat
+                HistoryLaporan::create([
+                    'id_laporan' => $laporan->id_laporan,
+                    'id_user_pengubah' => $user->id_user,
+                    'id_status' => 1,
+                    'catatan' => 'Laporan dibuat.',
+                ]);
 
-            return $laporan;
-        });
+                return $laporan;
+            });
+        } catch (\Throwable $e) {
+            Storage::disk('public')->delete($pathFoto); // foto tidak dibiarkan tertinggal bila penyimpanan gagal
+            throw $e;
+        }
 
         // Beri tahu semua admin: lonceng + email
         $laporan->load(['ruangan', 'barang', 'kategori']);
