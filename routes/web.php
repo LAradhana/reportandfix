@@ -35,7 +35,8 @@ Route::middleware('guest')->group(function () {
         return view('auth.login');
     })->name('login');
 
-    Route::post('/login', [AuthController::class, 'login']);
+    // maks. 5 percobaan per menit untuk setiap email (aturan "login" di AppServiceProvider)
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
     Route::get('/register', function () {
         return view('auth.register');
