@@ -1,5 +1,9 @@
 {{-- Sidebar: menu dikelompokkan, isinya sesuai peran ($user, $namaPeran, $jumlahBelumDibaca dari layout) --}}
 @php
+    // teknisi membuka detail laporan yang sudah Selesai/Tidak Selesai → menu Riwayat yang aktif, bukan Daftar Tugas
+    $detailBerakhir = request()->routeIs('teknisi.detail-laporan')
+        && in_array(\App\Models\Laporan::whereKey(request()->route('id_laporan'))->value('id_status'), [4, 6]);
+
     // [label, nama route, pola alamat untuk menandai menu aktif, ikon, angka di kanan (opsional)]
     $menu = match ($user->role) {
         'admin' => [
@@ -20,8 +24,9 @@
             'Utama' => [
                 ['Dashboard', 'teknisi.dashboard', 'teknisi/dashboard', 'layout-dashboard'],
                 // jumlah tugas yang belum dimulai (status Ditugaskan)
-                ['Daftar Tugas', 'teknisi.laporan', ['teknisi/laporan*', 'teknisi/detail-laporan/*'], 'wrench',
+                ['Daftar Tugas', 'teknisi.laporan', $detailBerakhir ? 'teknisi/laporan*' : ['teknisi/laporan*', 'teknisi/detail-laporan/*'], 'wrench',
                     \App\Models\Laporan::where('id_teknisi', $user->id_user)->where('id_status', 2)->count()],
+                ['Riwayat', 'teknisi.riwayat', $detailBerakhir ? ['teknisi/riwayat', 'teknisi/detail-laporan/*'] : 'teknisi/riwayat', 'history'],
             ],
         ],
         default => [

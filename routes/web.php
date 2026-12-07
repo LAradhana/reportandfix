@@ -80,6 +80,9 @@ Route::middleware(['auth', 'role:teknisi'])->group(function () {
     // daftar tugas aktif (Ditugaskan/Diproses) milik teknisi yang login
     Route::get('/teknisi/laporan', [TeknisiLaporanController::class, 'index'])->name('teknisi.laporan');
 
+    // riwayat: laporan milik teknisi yang sudah Selesai/Tidak Selesai
+    Route::get('/teknisi/riwayat', [TeknisiLaporanController::class, 'riwayat'])->name('teknisi.riwayat');
+
     Route::get('/teknisi/detail-laporan/{id_laporan}', [TeknisiLaporanController::class, 'detail'])->name('teknisi.detail-laporan');
 
     // Mulai Perbaikan: Ditugaskan → Diproses
