@@ -59,6 +59,7 @@ Laravel Mail bawaan; mode log saat pengembangan, Gmail SMTP saat demo.
 - Teknisi selesai → email ke pelapor. Admin tidak mendapat email; cukup terlihat di aplikasi (status Selesai, slot teknisi terbuka).
 
 Kredensial SMTP diisi sendiri di `.env`.
+Email dikirim lewat antrean (tabel `jobs`) supaya tombol tidak menunggu Gmail: jalankan `php artisan queue:work` di terminal terpisah selama aplikasi dipakai. Tautan di email memakai `APP_URL`.
 
 ## Notifikasi lonceng
 Notifikasi database bawaan Laravel.

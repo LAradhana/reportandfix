@@ -19,8 +19,9 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            // route 'home' mengarahkan ke halaman sesuai peran
-            return redirect()->route('home');
+            // Kembali ke halaman yang tadi dibuka sebelum diminta login (mis. /lapor);
+            // kalau tidak ada, ke route 'home' yang mengarahkan sesuai peran
+            return redirect()->intended(route('home'));
         }
 
         return back()
