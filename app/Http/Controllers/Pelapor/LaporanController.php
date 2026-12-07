@@ -20,12 +20,22 @@ use Illuminate\Validation\Rule;
 
 class LaporanController extends Controller
 {
+    // Laporan Saya: semua laporan milik pelapor ini, beserta foto dan riwayat status
+    // (dibuka per laporan lewat dropdown di halaman)
     public function index()
     {
         $user = Auth::user();
         /** @var user $user */
         $laporan = $user->laporan()
-            ->with(['ruangan', 'barang', 'kategori', 'statusLaporan'])
+            ->with([
+                'ruangan',
+                'barang',
+                'kategori',
+                'statusLaporan',
+                'teknisi',
+                'foto',
+                'history' => fn ($query) => $query->with(['statusLaporan', 'userPengubah'])->oldest(),
+            ])
             ->latest()
             ->get();
         return view('pelapor.laporan-saya', compact('laporan'));
@@ -152,15 +162,5 @@ class LaporanController extends Controller
         return redirect()
             ->route('pelapor.laporan-saya')
             ->with('success', "Laporan terkirim dengan nomor tiket {$laporan->nomor_tiket}.");
-    }
-
-    public function detailLaporan(int $id_laporan)
-    {
-        $laporan = Laporan::with([
-            'history.userPengubah',
-            'history.statusLaporan',
-        ])->findOrFail($id_laporan);
-
-        return view('pelapor.detail-laporan', compact('laporan'));
     }
 }

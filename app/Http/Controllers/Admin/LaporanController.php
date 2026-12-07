@@ -197,7 +197,7 @@ class LaporanController extends Controller
         // lonceng ke pelapor
         $laporan->user->notify(new NotifikasiLonceng(
             "Laporan {$laporan->nomor_tiket} ditolak: {$laporan->alasan_penolakan}",
-            route('pelapor.laporan-saya', [], false),
+            route('pelapor.laporan-saya', [], false) . '#laporan-' . $laporan->id_laporan,
         ));
 
         return redirect()
@@ -272,7 +272,7 @@ class LaporanController extends Controller
 
         $laporan->user->notify(new NotifikasiLonceng(
             "Laporan {$laporan->nomor_tiket} sudah ditugaskan ke teknisi.",
-            route('pelapor.laporan-saya', [], false),
+            route('pelapor.laporan-saya', [], false) . '#laporan-' . $laporan->id_laporan,
         ));
 
         // email ke teknisi; kalau gagal (mis. SMTP bermasalah) penugasan tetap tersimpan
