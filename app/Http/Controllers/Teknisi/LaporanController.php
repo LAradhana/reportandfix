@@ -2,88 +2,111 @@
 
 namespace App\Http\Controllers\Teknisi;
 
+use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use App\Models\User;
-use App\Models\Laporan;
-use App\Models\StatusLaporan;
-use Illuminate\Http\Request;
 use App\Models\HistoryLaporan;
+use App\Models\Laporan;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class LaporanController extends Controller
 {
-    public function index(Request $request)
+    // urutan prioritas: tinggi dulu, lalu sedang, lalu rendah
+    const URUT_PRIORITAS = "CASE prioritas WHEN 'tinggi' THEN 1 WHEN 'sedang' THEN 2 ELSE 3 END";
+
+    // Dashboard: slot terpakai, jumlah laporan per status, dan tugas aktif
+    public function dashboard()
     {
-        $user = Auth::User();
-        /** @var User $user */
-        $search = $request->search;
-        $stst = $request->status;
-        $laporan = Laporan::where('id_teknisi', $user->id_user)->when($search, function ($query) use ($search) {
-            $query->where('nama_laporan', 'LIKE', "%$search%");
-        })->when($stst, function ($query) use ($stst) {
-            $query->where('id_status', 'LIKE', "%$stst%");
-        })->latest()->get();
+        $idTeknisi = Auth::id();
 
-        $status = StatusLaporan::all();
+        // jumlah laporan milik teknisi ini per status, mis. [2 => 1, 4 => 3]
+        $jumlahPerStatus = Laporan::where('id_teknisi', $idTeknisi)
+            ->selectRaw('id_status, count(*) as jumlah')
+            ->groupBy('id_status')
+            ->pluck('jumlah', 'id_status');
 
-
-        return view('teknisi.pages.laporan', compact('laporan', 'user', 'status'));
+        return view('teknisi.pages.dashboard', [
+            'jumlahPerStatus' => $jumlahPerStatus,
+            'slotTerpakai' => ($jumlahPerStatus[2] ?? 0) + ($jumlahPerStatus[3] ?? 0),
+            'maksTugas' => AdminLaporanController::MAKS_TUGAS_AKTIF,
+            'tugasAktif' => $this->queryTugasAktif()->get(),
+        ]);
     }
 
-    public function detail(Request $request, int $id_laporan)
+    // Daftar tugas: hanya laporan milik teknisi ini yang Ditugaskan/Diproses (BR-02)
+    public function index()
     {
-        $user = Auth::User();
-        /** @var User $user */
+        return view('teknisi.pages.laporan', [
+            'laporan' => $this->queryTugasAktif()->get(),
+        ]);
+    }
+
+    // Detail satu laporan. Laporan milik teknisi lain tidak bisa dibuka (404).
+    public function detail(int $id_laporan)
+    {
         $laporan = Laporan::with([
-            'history.userPengubah',
-            'history.statusLaporan',
+            'ruangan.gedung',
+            'barang',
+            'kategori',
+            'user',
+            'statusLaporan',
+            'foto',
+            'history' => fn ($query) => $query->with(['statusLaporan', 'userPengubah'])->oldest(),
         ])
-            ->where('id_teknisi', $user->id_user)
-            ->latest()
+            ->where('id_teknisi', Auth::id())
             ->findOrFail($id_laporan);
-        $status = StatusLaporan::all();
 
-        return view('teknisi.pages.detail-laporan', compact('laporan', 'status'));
+        // waktu Mulai Perbaikan = riwayat terakhir dengan status Diproses
+        $waktuMulai = $laporan->history->where('id_status', 3)->last()?->created_at;
+
+        return view('teknisi.pages.detail-laporan', [
+            'laporan' => $laporan,
+            'waktuMulai' => $waktuMulai,
+        ]);
     }
 
-    public function update(Request $request)
+    // Mulai Perbaikan: Ditugaskan → Diproses. Waktu di riwayat ini menjadi
+    // titik awal lama pengerjaan (dipakai di statistik kinerja teknisi).
+    public function mulai(int $id_laporan)
     {
-        $user = Auth::User();
-        /** @var User $user */
+        $galat = DB::transaction(function () use ($id_laporan) {
+            // dikunci supaya tombol yang ditekan dua kali tidak membuat riwayat ganda
+            $laporan = Laporan::where('id_teknisi', Auth::id())
+                ->lockForUpdate()
+                ->findOrFail($id_laporan);
 
-        $id_laporan = $request->id_laporan;
+            if ($laporan->id_status != 2) {
+                return "Laporan {$laporan->nomor_tiket} tidak berstatus Ditugaskan, perbaikan tidak bisa dimulai.";
+            }
 
-        $laporan = Laporan::where('id_teknisi', $user->id_user)->findOrFail($id_laporan);
+            $laporan->update(['id_status' => 3]); // Diproses
 
-        $validated = $request->validate([
-            'keterangan_proggress' => 'required',
-            'id_status' => 'required|exists:status_laporan,id_status',
-            'foto_progress' => 'nullable|image|max:2048',
-        ]);
+            HistoryLaporan::create([
+                'id_laporan' => $laporan->id_laporan,
+                'id_user_pengubah' => Auth::id(),
+                'id_status' => 3,
+                'catatan' => 'Mulai perbaikan.',
+            ]);
 
-        // Simpan kondisi lama ke history
-        HistoryLaporan::create([
-            'id_laporan' => $laporan->id_laporan,
-            'id_user_pengubah' => $user->id_user,
-            'id_status' => $laporan->id_status,
-            'keterangan_proggress' => $laporan->keterangan_proggress,
-            'history_foto' => $laporan->foto_progress,
-        ]);
+            return null;
+        });
 
-        // Update foto progress kalau ada foto baru
-        if ($request->hasFile('foto_progress')) {
-            $laporan->foto_progress = $request
-                ->file('foto_progress')
-                ->store('laporan/progress', 'public');
+        if ($galat) {
+            return back()->with('error', $galat);
         }
 
-        $laporan->id_status = $validated['id_status'];
-        $laporan->keterangan_proggress = $validated['keterangan_proggress'];
-        $laporan->save();
+        return redirect()
+            ->route('teknisi.detail-laporan', $id_laporan)
+            ->with('success', 'Perbaikan dimulai. Unggah foto bukti setelah selesai.');
+    }
 
-        return redirect()->route(
-            'teknisi.detail-laporan',
-            $laporan->id_laporan
-        );
+    // tugas aktif teknisi yang login: prioritas tinggi dulu, lalu yang paling lama
+    private function queryTugasAktif()
+    {
+        return Laporan::with(['ruangan', 'barang', 'kategori', 'statusLaporan'])
+            ->where('id_teknisi', Auth::id())
+            ->whereIn('id_status', [2, 3])
+            ->orderByRaw(self::URUT_PRIORITAS)
+            ->oldest();
     }
 }
