@@ -211,6 +211,89 @@
                     </div>
                 </form>
 
+                {{-- Tindak lanjut baru muncul setelah pemeriksaan disimpan --}}
+                @if ($laporan->hasil_pemeriksaan)
+                    <div class="kartu">
+                        <div class="kartu-kepala">
+                            <div>
+                                <h2 class="kartu-judul">Tindak lanjut</h2>
+                                <p class="kartu-sub">Tugaskan ke teknisi, atau tolak dengan alasan.</p>
+                            </div>
+                        </div>
+
+                        <div class="kartu-isi space-y-6">
+
+                            {{-- Tugaskan: hanya bila hasil pemeriksaan layak --}}
+                            @if ($laporan->hasil_pemeriksaan === 'layak')
+                                <form method="POST" action="{{ route('admin.laporan.tugaskan', $laporan->id_laporan) }}" class="space-y-4">
+                                    @csrf
+                                    @method('PATCH')
+
+                                    <fieldset>
+                                        <legend class="label">Prioritas</legend>
+
+                                        <div class="flex flex-wrap gap-2">
+                                            @foreach (['rendah' => 'Rendah', 'sedang' => 'Sedang', 'tinggi' => 'Tinggi'] as $nilai => $teks)
+                                                <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm has-checked:border-navy-600 has-checked:bg-navy-50">
+                                                    <input type="radio" name="prioritas" value="{{ $nilai }}" class="accent-navy-800"
+                                                        @checked(old('prioritas') === $nilai)>
+                                                    {{ $teks }}
+                                                </label>
+                                            @endforeach
+                                        </div>
+
+                                        @error('prioritas') <p class="galat">{{ $message }}</p> @enderror
+                                    </fieldset>
+
+                                    <div>
+                                        <label for="id_teknisi" class="label">Teknisi</label>
+                                        <select id="id_teknisi" name="id_teknisi" class="isian">
+                                            <option value="">Pilih teknisi</option>
+                                            @foreach ($teknisi as $orang)
+                                                {{-- teknisi yang slotnya penuh tidak bisa dipilih --}}
+                                                <option value="{{ $orang->id_user }}"
+                                                    @selected(old('id_teknisi') == $orang->id_user)
+                                                    @disabled($orang->tugas_aktif_count >= $maksTugas)>
+                                                    {{ $orang->nama_user }} ({{ $orang->tugas_aktif_count }}/{{ $maksTugas }} tugas aktif){{ $orang->tugas_aktif_count >= $maksTugas ? ' · penuh' : '' }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('id_teknisi') <p class="galat">{{ $message }}</p> @enderror
+
+                                        @if ($teknisi->isEmpty())
+                                            <p class="bantuan">Belum ada akun teknisi. Ubah peran akun di Data Akun.</p>
+                                        @endif
+                                    </div>
+
+                                    <button type="submit" class="tombol tombol-utama w-full">Tugaskan</button>
+                                </form>
+                            @else
+                                <p class="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
+                                    Hasil pemeriksaan "Tidak layak", jadi laporan ini tidak bisa ditugaskan. Ubah hasil pemeriksaan bila keliru.
+                                </p>
+                            @endif
+
+                            {{-- Tolak: alasan wajib dan dibaca pelapor --}}
+                            <form method="POST" action="{{ route('admin.laporan.tolak', $laporan->id_laporan) }}"
+                                class="space-y-3 border-t border-slate-200 pt-5"
+                                onsubmit="return confirm('Tolak laporan {{ $laporan->nomor_tiket }}?')">
+                                @csrf
+                                @method('PATCH')
+
+                                <div>
+                                    <label for="alasan_penolakan" class="label">Alasan penolakan</label>
+                                    <textarea id="alasan_penolakan" name="alasan_penolakan" rows="3" maxlength="500" class="isian"
+                                        placeholder="Mis. foto tidak memperlihatkan kerusakan.">{{ old('alasan_penolakan') }}</textarea>
+                                    <p class="bantuan">Alasan ini dapat dibaca pelapor.</p>
+                                    @error('alasan_penolakan') <p class="galat">{{ $message }}</p> @enderror
+                                </div>
+
+                                <button type="submit" class="tombol tombol-bahaya w-full">Tolak laporan</button>
+                            </form>
+                        </div>
+                    </div>
+                @endif
+
             @elseif ($laporan->hasil_pemeriksaan)
                 {{-- Laporan sudah diteruskan: hasil pemeriksaan hanya ditampilkan --}}
                 <div class="kartu">

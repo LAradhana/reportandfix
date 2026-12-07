@@ -101,6 +101,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::patch('/admin/laporan/{id_laporan}/pemeriksaan', [AdminLaporanController::class, 'periksa'])
         ->name('admin.laporan.periksa');
 
+    // tindak lanjut laporan masuk: tolak (alasan wajib) atau tugaskan ke teknisi
+    Route::patch('/admin/laporan/{id_laporan}/tolak', [AdminLaporanController::class, 'tolak'])
+        ->name('admin.laporan.tolak');
+
+    Route::patch('/admin/laporan/{id_laporan}/tugaskan', [AdminLaporanController::class, 'tugaskan'])
+        ->name('admin.laporan.tugaskan');
+
     Route::get('/admin/akun', [AdminAkunController::class, 'index'])
         ->name('admin.akun.index');
 

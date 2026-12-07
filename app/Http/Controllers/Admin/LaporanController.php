@@ -3,16 +3,24 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\TugasBaruMail;
 use App\Models\HistoryLaporan;
 use App\Models\Kategori;
 use App\Models\Laporan;
 use App\Models\StatusLaporan;
+use App\Models\User;
+use App\Notifications\NotifikasiLonceng;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 
 class LaporanController extends Controller
 {
+    // batas tugas aktif (Ditugaskan/Diproses) per teknisi, BR-04
+    const MAKS_TUGAS_AKTIF = 3;
+
     // Daftar semua laporan + pencarian dan filter kategori/status
     public function index(Request $request)
     {
@@ -82,9 +90,17 @@ class LaporanController extends Controller
                 ->get(['id_laporan', 'nomor_tiket'])
             : collect();
 
+        // pilihan teknisi untuk penugasan, beserta jumlah tugas aktifnya (slot)
+        $teknisi = User::where('role', 'teknisi')
+            ->withCount('tugasAktif')
+            ->orderBy('nama_user')
+            ->get();
+
         return view('admin.pages.laporan.show', [
             'laporan' => $laporan,
             'laporanLainAktif' => $laporanLainAktif,
+            'teknisi' => $teknisi,
+            'maksTugas' => self::MAKS_TUGAS_AKTIF,
         ]);
     }
 
@@ -133,5 +149,141 @@ class LaporanController extends Controller
         return redirect()
             ->route('admin.laporan.show', $laporan->id_laporan)
             ->with('success', "Hasil pemeriksaan {$laporan->nomor_tiket} disimpan.");
+    }
+
+    // Menolak laporan yang sudah diperiksa. Alasan wajib dan bisa dibaca pelapor.
+    public function tolak(Request $request, $id_laporan)
+    {
+        $data = $request->validate([
+            'alasan_penolakan' => 'required|string|max:500',
+        ], [
+            'alasan_penolakan.required' => 'Alasan penolakan wajib diisi.',
+            'alasan_penolakan.max' => 'Alasan penolakan maksimal 500 karakter.',
+        ]);
+
+        $galat = DB::transaction(function () use ($id_laporan, $data) {
+            // dikunci supaya dua admin tidak memproses laporan yang sama bersamaan
+            $laporan = Laporan::lockForUpdate()->findOrFail($id_laporan);
+
+            if ($laporan->id_status != 1) {
+                return "Laporan {$laporan->nomor_tiket} sudah diteruskan, tidak bisa ditolak.";
+            }
+
+            if (! $laporan->hasil_pemeriksaan) {
+                return 'Simpan hasil pemeriksaan dulu sebelum menolak.';
+            }
+
+            $laporan->update([
+                'id_status' => 5, // Ditolak
+                'alasan_penolakan' => $data['alasan_penolakan'],
+            ]);
+
+            HistoryLaporan::create([
+                'id_laporan' => $laporan->id_laporan,
+                'id_user_pengubah' => Auth::id(),
+                'id_status' => 5,
+                'catatan' => 'Ditolak: ' . $data['alasan_penolakan'],
+            ]);
+
+            return null;
+        });
+
+        if ($galat) {
+            return back()->with('error', $galat);
+        }
+
+        $laporan = Laporan::with('user')->findOrFail($id_laporan);
+
+        // lonceng ke pelapor
+        $laporan->user->notify(new NotifikasiLonceng(
+            "Laporan {$laporan->nomor_tiket} ditolak: {$laporan->alasan_penolakan}",
+            route('pelapor.laporan-saya', [], false),
+        ));
+
+        return redirect()
+            ->route('admin.laporan.show', $laporan->id_laporan)
+            ->with('success', "Laporan {$laporan->nomor_tiket} ditolak.");
+    }
+
+    // Menugaskan laporan ke teknisi dengan prioritas. Teknisi maksimal 3 tugas aktif (BR-04).
+    public function tugaskan(Request $request, $id_laporan)
+    {
+        $data = $request->validate([
+            'prioritas' => 'required|in:rendah,sedang,tinggi',
+            'id_teknisi' => [
+                'required',
+                'integer',
+                Rule::exists('users', 'id_user')->where('role', 'teknisi'),
+            ],
+        ], [
+            'prioritas.required' => 'Pilih prioritas.',
+            'prioritas.in' => 'Pilihan prioritas tidak valid.',
+            'id_teknisi.required' => 'Pilih teknisi.',
+            'id_teknisi.exists' => 'Teknisi tidak ditemukan.',
+        ]);
+
+        $galat = DB::transaction(function () use ($id_laporan, $data) {
+            $laporan = Laporan::lockForUpdate()->findOrFail($id_laporan);
+
+            if ($laporan->id_status != 1) {
+                return "Laporan {$laporan->nomor_tiket} sudah diteruskan, tidak bisa ditugaskan lagi.";
+            }
+
+            if ($laporan->hasil_pemeriksaan !== 'layak') {
+                return 'Laporan hanya bisa ditugaskan bila hasil pemeriksaan "Layak diteruskan".';
+            }
+
+            // baris teknisi dikunci, lalu slot dihitung ulang di dalam transaksi,
+            // supaya dua penugasan bersamaan tidak membuat teknisi punya lebih dari 3 tugas
+            $teknisi = User::lockForUpdate()->findOrFail($data['id_teknisi']);
+
+            if ($teknisi->tugasAktif()->count() >= self::MAKS_TUGAS_AKTIF) {
+                return "{$teknisi->nama_user} sudah punya " . self::MAKS_TUGAS_AKTIF . ' tugas aktif. Pilih teknisi lain.';
+            }
+
+            $laporan->update([
+                'id_status' => 2, // Ditugaskan
+                'prioritas' => $data['prioritas'],
+                'id_teknisi' => $teknisi->id_user,
+            ]);
+
+            HistoryLaporan::create([
+                'id_laporan' => $laporan->id_laporan,
+                'id_user_pengubah' => Auth::id(),
+                'id_status' => 2,
+                'catatan' => "Ditugaskan ke {$teknisi->nama_user}, prioritas " . ucfirst($data['prioritas']) . '.',
+            ]);
+
+            return null;
+        });
+
+        if ($galat) {
+            return back()->withInput()->with('error', $galat);
+        }
+
+        $laporan = Laporan::with(['user', 'teknisi', 'ruangan', 'barang', 'kategori'])->findOrFail($id_laporan);
+        $namaBarang = $laporan->barang->nama_lengkap ?? 'Lainnya';
+
+        // lonceng ke teknisi dan pelapor
+        $laporan->teknisi->notify(new NotifikasiLonceng(
+            "Tugas baru {$laporan->nomor_tiket}: {$namaBarang} di {$laporan->ruangan->kode_ruangan}, prioritas " . ucfirst($laporan->prioritas) . '.',
+            route('teknisi.detail-laporan', $laporan->id_laporan, false),
+        ));
+
+        $laporan->user->notify(new NotifikasiLonceng(
+            "Laporan {$laporan->nomor_tiket} sudah ditugaskan ke teknisi.",
+            route('pelapor.laporan-saya', [], false),
+        ));
+
+        // email ke teknisi; kalau gagal (mis. SMTP bermasalah) penugasan tetap tersimpan
+        try {
+            Mail::to($laporan->teknisi->email)->send(new TugasBaruMail($laporan));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return redirect()
+            ->route('admin.laporan.show', $laporan->id_laporan)
+            ->with('success', "Laporan {$laporan->nomor_tiket} ditugaskan ke {$laporan->teknisi->nama_user}.");
     }
 }

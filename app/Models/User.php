@@ -34,8 +34,21 @@ class User extends Authenticatable
             );
     }
 
-    
+    // laporan yang ditugaskan ke teknisi ini
+    public function tugas(): HasMany
+    {
+        return $this->hasMany(
+            Laporan::class,
+            'id_teknisi',
+            'id_user',
+        );
+    }
 
+    // tugas aktif (Ditugaskan/Diproses) yang memakai slot; maksimal 3 per teknisi (BR-04)
+    public function tugasAktif(): HasMany
+    {
+        return $this->tugas()->whereIn('id_status', [2, 3]);
+    }
 
     /**
      * Get the attributes that should be cast.
