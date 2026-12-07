@@ -122,6 +122,50 @@
         {{-- Kanan: pemeriksaan manual dan riwayat status --}}
         <div class="space-y-6">
 
+            @if ($laporan->id_status == 6)
+                {{-- Tindak lanjut laporan Tidak Selesai (BR-05): tandai barang dihapus bila memungkinkan --}}
+                <div class="kartu">
+                    <div class="kartu-kepala">
+                        <div>
+                            <h2 class="kartu-judul">Tindak lanjut Tidak Selesai</h2>
+                            <p class="kartu-sub">Barang yang tidak bisa diperbaiki dapat ditandai dihapus.</p>
+                        </div>
+                    </div>
+
+                    <div class="kartu-isi space-y-4 text-sm">
+                        <div class="rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 text-orange-800">
+                            <p class="font-semibold">Alasan tidak selesai ({{ $laporan->teknisi->nama_user ?? 'teknisi' }})</p>
+                            <p class="mt-1 whitespace-pre-line">{{ $alasanTidakSelesai }}</p>
+                        </div>
+
+                        @if (! $laporan->barang)
+                            <p class="text-slate-600">Barang "Lainnya" tidak terdaftar, jadi tidak ada barang yang perlu ditandai dihapus.</p>
+                        @elseif ($laporan->barang->trashed())
+                            <p class="text-slate-600">{{ $laporan->barang->nama_lengkap }} sudah ditandai dihapus.</p>
+                        @elseif ($laporanLainAktif->isNotEmpty())
+                            {{-- sama dengan aturan di Data Barang: barang dengan laporan aktif tidak bisa dihapus --}}
+                            <p class="text-slate-600">
+                                {{ $laporan->barang->nama_lengkap }} masih punya {{ $laporanLainAktif->count() }} laporan aktif
+                                ({{ $laporanLainAktif->pluck('nomor_tiket')->join(', ') }}), jadi belum bisa ditandai dihapus.
+                            </p>
+                        @else
+                            {{-- memakai route Data Barang yang sudah ada; sesudahnya kembali ke halaman ini --}}
+                            <form method="POST" action="{{ route('admin.barang.destroy', $laporan->barang->id_barang) }}"
+                                onsubmit="return confirm(@js("Tandai {$laporan->barang->nama_lengkap} di {$laporan->ruangan->kode_ruangan} sebagai dihapus? Barang tidak muncul lagi di daftar dan dropdown."))">
+                                @csrf
+                                @method('DELETE')
+
+                                <p class="mb-3 text-slate-600">
+                                    {{ $laporan->barang->nama_lengkap }} tidak muncul lagi di daftar barang dan dropdown lapor.
+                                    Laporan lama tetap menampilkan namanya.
+                                </p>
+                                <button type="submit" class="tombol tombol-bahaya w-full">Tandai barang dihapus</button>
+                            </form>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
             @if ($laporan->id_status == 1)
                 {{-- Laporan belum diteruskan: admin memeriksa dulu sebelum menolak/menugaskan --}}
                 <form method="POST" action="{{ route('admin.laporan.periksa', $laporan->id_laporan) }}" class="kartu">

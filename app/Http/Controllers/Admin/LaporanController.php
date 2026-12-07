@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class LaporanController extends Controller
@@ -96,9 +97,17 @@ class LaporanController extends Controller
             ->orderBy('nama_user')
             ->get();
 
+        // Tindak lanjut laporan Tidak Selesai: alasan dari teknisi (tersimpan di riwayat)
+        $alasanTidakSelesai = null;
+        if ($laporan->id_status == 6) {
+            $catatan = $laporan->history->where('id_status', 6)->last()?->catatan;
+            $alasanTidakSelesai = Str::after($catatan, 'Tidak selesai: ');
+        }
+
         return view('admin.pages.laporan.show', [
             'laporan' => $laporan,
             'laporanLainAktif' => $laporanLainAktif,
+            'alasanTidakSelesai' => $alasanTidakSelesai,
             'teknisi' => $teknisi,
             'maksTugas' => self::MAKS_TUGAS_AKTIF,
         ]);
