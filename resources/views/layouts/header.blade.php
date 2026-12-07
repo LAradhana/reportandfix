@@ -8,9 +8,7 @@
             <x-ikon nama="menu" class="size-5" />
         </button>
 
-        <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3">
-            <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-navy-900 text-aksen">⚡</span>
-
+        <a href="{{ route('home') }}" class="flex min-w-0 items-center">
             <span class="min-w-0">
                 <span class="block font-bold tracking-tight text-navy-900">REPORT<span class="text-aksen">&amp;FIX</span></span>
                 <span class="hidden truncate text-xs text-slate-500 sm:block">Helpdesk Fasilitas Kampus</span>
