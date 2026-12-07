@@ -84,6 +84,11 @@ Route::middleware(['auth', 'role:teknisi'])->group(function () {
 
     // Mulai Perbaikan: Ditugaskan → Diproses
     Route::patch('/teknisi/laporan/{id_laporan}/mulai', [TeknisiLaporanController::class, 'mulai'])->name('teknisi.laporan.mulai');
+
+    // Diproses → Selesai (foto bukti wajib) atau Tidak Selesai (alasan wajib)
+    Route::post('/teknisi/laporan/{id_laporan}/selesai', [TeknisiLaporanController::class, 'selesai'])->name('teknisi.laporan.selesai');
+
+    Route::patch('/teknisi/laporan/{id_laporan}/tidak-selesai', [TeknisiLaporanController::class, 'tidakSelesai'])->name('teknisi.laporan.tidak-selesai');
 });
 
 

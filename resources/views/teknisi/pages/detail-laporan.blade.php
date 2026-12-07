@@ -43,7 +43,61 @@
                             Sedang diproses sejak
                             <span class="font-semibold text-slate-900">{{ $waktuMulai?->translatedFormat('j M Y, H:i') ?? '-' }}</span>.
                         </p>
-                        <p class="text-slate-500">Setelah selesai, unggah foto bukti perbaikan, atau tandai Tidak Selesai bila tidak bisa diperbaiki.</p>
+
+                        {{-- Selesai: foto bukti wajib --}}
+                        <form method="POST" action="{{ route('teknisi.laporan.selesai', $laporan->id_laporan) }}"
+                            enctype="multipart/form-data" class="space-y-3 border-t border-slate-200 pt-4">
+                            @csrf
+
+                            <div>
+                                <label for="foto_bukti" class="label">Foto bukti perbaikan</label>
+                                <input type="file" id="foto_bukti" name="foto_bukti" accept="image/jpeg,image/png" class="isian">
+                                <p class="bantuan">JPG atau PNG, maks. 5 MB.</p>
+                                @error('foto_bukti') <p class="galat">{{ $message }}</p> @enderror
+
+                                <img id="pratinjau-bukti" alt="Pratinjau foto bukti" class="mt-2 hidden aspect-4/3 w-full rounded-lg border border-slate-200 object-cover">
+                            </div>
+
+                            <div>
+                                <label for="catatan" class="label">Catatan <span class="font-normal text-slate-400">(opsional)</span></label>
+                                <textarea id="catatan" name="catatan" rows="2" maxlength="500" class="isian"
+                                    placeholder="Mis. freon diisi ulang, AC sudah dingin.">{{ old('catatan') }}</textarea>
+                                @error('catatan') <p class="galat">{{ $message }}</p> @enderror
+                            </div>
+
+                            <button type="submit" class="tombol w-full bg-emerald-600 text-white hover:bg-emerald-700">Tandai Selesai</button>
+                        </form>
+
+                        {{-- Tidak Selesai: alasan wajib --}}
+                        <form method="POST" action="{{ route('teknisi.laporan.tidak-selesai', $laporan->id_laporan) }}"
+                            class="space-y-3 border-t border-slate-200 pt-4"
+                            onsubmit="return confirm('Tandai {{ $laporan->nomor_tiket }} tidak selesai?')">
+                            @csrf
+                            @method('PATCH')
+
+                            <div>
+                                <label for="alasan" class="label">Tidak bisa diperbaiki?</label>
+                                <textarea id="alasan" name="alasan" rows="2" maxlength="500" class="isian"
+                                    placeholder="Mis. kompresor rusak, perlu diganti unit baru.">{{ old('alasan') }}</textarea>
+                                <p class="bantuan">Alasan dikirim ke admin dan pelapor.</p>
+                                @error('alasan') <p class="galat">{{ $message }}</p> @enderror
+                            </div>
+
+                            <button type="submit" class="tombol tombol-bahaya w-full">Tandai Tidak Selesai</button>
+                        </form>
+
+                        @push('scripts')
+                            <script>
+                                // pratinjau foto bukti sebelum dikirim
+                                document.getElementById('foto_bukti').addEventListener('change', function () {
+                                    const gambar = document.getElementById('pratinjau-bukti');
+                                    const file = this.files[0];
+
+                                    gambar.classList.toggle('hidden', ! file);
+                                    gambar.src = file ? URL.createObjectURL(file) : '';
+                                });
+                            </script>
+                        @endpush
 
                     @else
                         <p class="text-slate-600">Tugas ini sudah {{ strtolower($laporan->statusLaporan->nama_status) }}.</p>
