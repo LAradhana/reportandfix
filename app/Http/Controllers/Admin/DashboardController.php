@@ -27,12 +27,11 @@ class DashboardController extends Controller
             ->where('id_status', 4)
             ->get()
             ->map(function ($laporan) {
-                $laporan->waktu_mulai = $laporan->history->where('id_status', 3)->last()?->created_at;
-                $laporan->waktu_selesai = $laporan->history->where('id_status', 4)->last()?->created_at;
+                $laporan->waktu_mulai = $laporan->waktuMulai();
+                $laporan->waktu_selesai = $laporan->waktuSelesai();
                 // lama dalam hari, mis. 0.3 (sekitar 7 jam) atau 2.0
-                $laporan->lama_hari = $laporan->waktu_mulai && $laporan->waktu_selesai
-                    ? round($laporan->waktu_mulai->diffInMinutes($laporan->waktu_selesai) / (60 * 24), 1)
-                    : null;
+                $menit = $laporan->lamaPengerjaanMenit();
+                $laporan->lama_hari = $menit !== null ? round($menit / (60 * 24), 1) : null;
 
                 return $laporan;
             })
