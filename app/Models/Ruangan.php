@@ -28,6 +28,15 @@ class Ruangan extends Model
         );
     }
 
+    public function barang(): HasMany
+    {
+        return $this->hasMany(
+            Barang::class,
+            'id_ruangan',
+            'id_ruangan',
+        );
+    }
+
     public function laporan(): HasMany
     {
         return $this->hasMany(

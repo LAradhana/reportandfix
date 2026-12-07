@@ -1,170 +1,48 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.auth')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@section('title', 'Daftar')
 
-    <title>Daftar - Report &amp; Fix</title>
+@section('content')
 
-    {{-- Memakai CSS yang sama dengan halaman login --}}
-    @vite('resources/css/auth/login.css')
-</head>
+    <h2 class="text-2xl font-bold text-slate-900">Buat Akun</h2>
+    <p class="mt-1 text-sm text-slate-500">
+        Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-aksen hover:underline">Masuk</a>
+    </p>
 
-<body>
+    <form method="POST" action="{{ route('register') }}" class="mt-8 space-y-5">
+        @csrf
 
-    <div class="auth-page">
-
-        <!-- =========================
-             LEFT SIDE
-        ========================== -->
-        <div class="auth-left">
-
-            <div class="overlay"></div>
-
-            <div class="left-content">
-
-                <div class="brand">
-                    <div class="brand-icon">⚡</div>
-                    <span>REPORT<span>&amp;FIX</span></span>
-                </div>
-
-                <div class="hero-content">
-
-                    <p class="eyebrow">
-                        HELPDESK FASILITAS KAMPUS
-                    </p>
-
-                    <h1>
-                        Laporkan Kerusakan<br>
-                        Fasilitas Kampus
-                    </h1>
-
-                    <p class="hero-description">
-                        AC mati, proyektor rusak, atau kursi patah? Laporkan di sini,
-                        lalu pantau perbaikannya sampai selesai.
-                    </p>
-
-                </div>
-
-            </div>
-
+        <div>
+            <label for="nama_user" class="label">Nama lengkap</label>
+            <input type="text" id="nama_user" name="nama_user" value="{{ old('nama_user') }}" class="isian"
+                placeholder="Nama lengkap" required autofocus autocomplete="name">
+            @error('nama_user') <p class="galat">{{ $message }}</p> @enderror
         </div>
 
-
-        <!-- =========================
-             RIGHT SIDE
-        ========================== -->
-        <div class="auth-right">
-
-            <div class="auth-card">
-
-                <div class="auth-header">
-
-                    <h2>Buat Akun</h2>
-                    <p>Sudah punya akun? <a href="{{ route('login') }}">Masuk</a></p>
-
-                </div>
-
-
-                <form class="login-form" method="POST" action="{{ route('register') }}">
-                    @csrf
-
-                    <!-- NAMA -->
-                    <div class="form-group">
-
-                        <label for="nama_user">
-                            Nama Lengkap
-                        </label>
-
-                        <div class="input-wrapper">
-
-                            <span class="input-icon">👤</span>
-
-                            <input type="text" id="nama_user" name="nama_user" value="{{ old('nama_user') }}" placeholder="Nama lengkap" required autofocus>
-
-                        </div>
-
-                        @error('nama_user')
-                            <p>{{ $message }}</p>
-                        @enderror
-
-                    </div>
-
-
-                    <!-- EMAIL -->
-                    <div class="form-group">
-
-                        <label for="email">
-                            Alamat Email
-                        </label>
-
-                        <div class="input-wrapper">
-
-                            <span class="input-icon">✉</span>
-
-                            <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="nama@email.com" required>
-
-                        </div>
-
-                        @error('email')
-                            <p>{{ $message }}</p>
-                        @enderror
-
-                    </div>
-
-
-                    <!-- PASSWORD -->
-                    <div class="form-group">
-
-                        <label for="password">
-                            Kata Sandi
-                        </label>
-
-                        <div class="input-wrapper">
-
-                            <span class="input-icon">🔒</span>
-
-                            <input type="password" id="password" name="password" placeholder="Minimal 8 karakter" required>
-
-                        </div>
-
-                        @error('password')
-                            <p>{{ $message }}</p>
-                        @enderror
-
-                    </div>
-
-
-                    <!-- ULANGI PASSWORD (dicek oleh aturan 'confirmed') -->
-                    <div class="form-group">
-
-                        <label for="password_confirmation">
-                            Ulangi Kata Sandi
-                        </label>
-
-                        <div class="input-wrapper">
-
-                            <span class="input-icon">🔒</span>
-
-                            <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Ketik ulang kata sandi" required>
-
-                        </div>
-
-                    </div>
-
-
-                    <button type="submit" class="btn-login">
-                        Daftar
-                    </button>
-                </form>
-
-            </div>
-
+        <div>
+            <label for="email" class="label">Alamat email</label>
+            <input type="email" id="email" name="email" value="{{ old('email') }}" class="isian"
+                placeholder="nama@email.com" required autocomplete="email">
+            @error('email') <p class="galat">{{ $message }}</p> @enderror
         </div>
 
-    </div>
+        <div>
+            <label for="password" class="label">Kata sandi</label>
+            <input type="password" id="password" name="password" class="isian"
+                placeholder="Minimal 8 karakter" required autocomplete="new-password">
+            @error('password') <p class="galat">{{ $message }}</p> @enderror
+        </div>
 
-</body>
+        {{-- dicek oleh aturan 'confirmed' di AuthController --}}
+        <div>
+            <label for="password_confirmation" class="label">Ulangi kata sandi</label>
+            <input type="password" id="password_confirmation" name="password_confirmation" class="isian"
+                placeholder="Ketik ulang kata sandi" required autocomplete="new-password">
+        </div>
 
-</html>
+        <p class="bantuan">Akun baru terdaftar sebagai pelapor.</p>
+
+        <button type="submit" class="tombol tombol-utama w-full">Daftar</button>
+    </form>
+
+@endsection
