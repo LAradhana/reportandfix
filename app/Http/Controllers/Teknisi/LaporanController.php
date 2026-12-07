@@ -48,6 +48,20 @@ class LaporanController extends Controller
         ]);
     }
 
+    // Riwayat: laporan milik teknisi ini yang sudah Selesai/Tidak Selesai (BR-02), terbaru di atas
+    public function riwayat()
+    {
+        $laporan = Laporan::with(['ruangan', 'barang', 'kategori', 'statusLaporan'])
+            ->where('id_teknisi', Auth::id())
+            ->whereIn('id_status', [4, 6])
+            ->latest('updated_at')
+            ->get();
+
+        return view('teknisi.pages.riwayat', [
+            'laporan' => $laporan,
+        ]);
+    }
+
     // Detail satu laporan. Laporan milik teknisi lain tidak bisa dibuka (404).
     public function detail(int $id_laporan)
     {

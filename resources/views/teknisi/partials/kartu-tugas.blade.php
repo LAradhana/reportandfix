@@ -15,5 +15,10 @@
         <span class="font-medium text-slate-700">{{ $item->nomor_tiket }}</span>
         <x-prioritas :nilai="$item->prioritas" />
         <span>Masuk {{ $item->created_at->translatedFormat('j M Y, H:i') }}</span>
+
+        {{-- laporan di riwayat: tampilkan juga kapan statusnya berakhir --}}
+        @if (in_array($item->id_status, [4, 6]))
+            <span>Berakhir {{ $item->updated_at->translatedFormat('j M Y, H:i') }}</span>
+        @endif
     </div>
 </a>
