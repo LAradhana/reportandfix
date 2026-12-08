@@ -91,10 +91,10 @@
 
                         @push('scripts')
                             <script>
-                                // pratinjau foto bukti sebelum dikirim
-                                document.getElementById('foto_bukti').addEventListener('change', function () {
+                                // foto bukti dikecilkan dulu (layouts/skrip-form), lalu ditampilkan
+                                document.getElementById('foto_bukti').addEventListener('change', async function () {
                                     const gambar = document.getElementById('pratinjau-bukti');
-                                    const file = this.files[0];
+                                    const file = await kecilkanFoto(this);
 
                                     gambar.classList.toggle('hidden', ! file);
                                     gambar.src = file ? URL.createObjectURL(file) : '';

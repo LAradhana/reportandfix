@@ -186,12 +186,12 @@
             hitungKarakter();
 
 
-            // ===== Pratinjau foto + cek ukuran =====
+            // ===== Foto: dikecilkan (layouts/skrip-form), dicek, lalu ditampilkan =====
             const fotoInput = document.getElementById('foto');
             const fotoPreview = document.getElementById('fotoPreview');
 
-            fotoInput.addEventListener('change', function () {
-                const file = this.files[0];
+            fotoInput.addEventListener('change', async function () {
+                const file = await kecilkanFoto(this);
 
                 if (!file) {
                     fotoPreview.innerHTML = '<span>Belum ada foto dipilih</span>';
