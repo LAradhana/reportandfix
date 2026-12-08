@@ -282,6 +282,8 @@
         });
     </script>
 
+    @include('layouts.skrip-form')
+
     @stack('scripts')
 
 </body>
