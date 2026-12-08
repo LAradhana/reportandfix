@@ -81,6 +81,8 @@
         });
     </script>
 
+    @include('layouts.skrip-form')
+
 </body>
 
 </html>
